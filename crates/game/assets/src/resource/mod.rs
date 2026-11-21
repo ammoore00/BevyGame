@@ -10,19 +10,22 @@ mod ui;
 pub mod characters;
 pub mod level;
 
+use crate::loader::LoaderJobManager;
 pub use {
     animation::{
         AnimationData, AnimationRegistry, AnimationResource, FrameData, ResolvedAnimationData,
     },
     audio::{AudioRegistry, AudioResource},
     font::FontBuilder,
-    particle::{ParticleDefinition, ParticleResource, ParticleSpriteResource},
+    particle::{
+        ParticleDefinition, ParticleImage, ParticleResource, ParticleSettings,
+        ParticleSpriteResource,
+    },
     ui::{
         CurrentTranslation, TranslationRegistry, TranslationResource, Translations, Translator,
         UiSpriteRegistry, UiSpriteResource, UiTextResource,
     },
 };
-use crate::loader::LoaderJobManager;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_plugins((
@@ -34,7 +37,7 @@ pub(super) fn plugin(app: &mut App) {
         particle::plugin,
         ui::plugin,
     ));
-    
+
     // This creates registry overlap with generic sprite resource kinds
     // However, Bevy is smart enough to deduplicate them because the
     // resource locations resolve to the same file path

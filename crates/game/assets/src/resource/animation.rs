@@ -75,6 +75,11 @@ pub struct ResolvedAnimationData {
     #[getset(get = "pub")]
     frame_data: FrameData,
 }
+impl ResolvedAnimationData {
+    pub fn make_sprite(&self) -> Sprite {
+        Sprite::from_atlas_image(self.image.clone(), self.atlas.clone())
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Reflect)]
 pub enum FrameData {

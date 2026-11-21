@@ -6,6 +6,7 @@ use crate::resource::AnimationResource;
 use bevy::prelude::*;
 use data::prelude::*;
 use std::time::Duration;
+use getset::{CopyGetters, Getters};
 
 pub(super) fn plugin(app: &mut App) {
     app.init_asset::<ParticleDefinition>();
@@ -21,9 +22,11 @@ pub struct ParticleResource;
 #[resource_kind(path = "images/particles", asset_kind = Image, file_type = ResourceFileType::Image)]
 pub struct ParticleSpriteResource;
 
-#[derive(Asset, Debug, Clone, TypePath)]
+#[derive(Asset, Debug, Clone, TypePath, Getters, CopyGetters)]
 pub struct ParticleDefinition {
+    #[getset(get_copy = "pub")]
     settings: ParticleSettings,
+    #[getset(get = "pub")]
     image: ParticleImage,
 }
 impl From<ParticleCodec> for ParticleDefinition {
@@ -85,6 +88,7 @@ impl From<ParticleDurationCodec> for ParticleDuration {
 #[derive(Debug, Clone, TypePath)]
 pub enum ParticleImage {
     Static(ResourceLocation<ParticleSpriteResource>),
+    // TODO: Support for atlas sprites
     Animated(ResourceLocation<AnimationResource>),
 }
 impl From<ParticleImageCodec> for ParticleImage {
