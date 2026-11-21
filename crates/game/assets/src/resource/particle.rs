@@ -1,8 +1,11 @@
-use crate::codec::{AnimatedParticleCodec, ParticleCodec, ParticleImageCodec, StaticParticleCodec};
+use crate::codec::{
+    ParticleCodec, ParticleDurationCodec, ParticleImageCodec, ParticleSettingsCodec,
+};
 use crate::loader::{LoaderJobManager, RonAssetLoader};
 use crate::resource::AnimationResource;
 use bevy::prelude::*;
 use data::prelude::*;
+use std::time::Duration;
 
 pub(super) fn plugin(app: &mut App) {
     app.init_asset::<ParticleDefinition>();
@@ -20,48 +23,75 @@ pub struct ParticleSpriteResource;
 
 #[derive(Asset, Debug, Clone, TypePath)]
 pub struct ParticleDefinition {
+    settings: ParticleSettings,
     image: ParticleImage,
 }
 impl From<ParticleCodec> for ParticleDefinition {
     fn from(codec: ParticleCodec) -> Self {
         Self {
+            settings: codec.settings.into(),
             image: codec.image.into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, TypePath)]
+pub struct ParticleSettings {
+    /// Whether the particle should always be rendered on top of other objects
+    ///
+    /// `true`: Render on top of other objects
+    /// `false`: use the accurate projection of the particle's coordinates when rendering
+    render_over: bool,
+    
+    /// How long the particle should last
+    duration: ParticleDuration,
+    
+    // TODO: Support for moving particles, maybe physics collision
+}
+impl From<ParticleSettingsCodec> for ParticleSettings {
+    fn from(codec: ParticleSettingsCodec) -> Self {
+        Self {
+            render_over: codec.render_over,
+            duration: codec.duration.into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, TypePath)]
+pub enum ParticleDuration {
+    /// The particle will last as long as the animation it is attached to
+    ///
+    /// If the particle is static instead of animated, this will error on construction
+    SyncToAnimation,
+    /// The particle will last for a specific duration
+    Duration(Duration),
+    /// The particle will last for a random duration between the two given durations
+    Range(Duration, Duration),
+}
+impl From<ParticleDurationCodec> for ParticleDuration {
+    fn from(codec: ParticleDurationCodec) -> Self {
+        match codec {
+            ParticleDurationCodec::SyncToAnimation => Self::SyncToAnimation,
+            ParticleDurationCodec::Duration(duration) => {
+                Self::Duration(Duration::from_millis(duration))
+            }
+            ParticleDurationCodec::Range(min, max) => {
+                Self::Range(Duration::from_millis(min), Duration::from_millis(max))
+            }
         }
     }
 }
 
 #[derive(Debug, Clone, TypePath)]
 pub enum ParticleImage {
-    Static(StaticParticle),
-    Animated(AnimatedParticle),
+    Static(ResourceLocation<ParticleSpriteResource>),
+    Animated(ResourceLocation<AnimationResource>),
 }
 impl From<ParticleImageCodec> for ParticleImage {
     fn from(codec: ParticleImageCodec) -> Self {
         match codec {
-            ParticleImageCodec::Static(codec) => Self::Static(codec.into()),
-            ParticleImageCodec::Animated(codec) => Self::Animated(codec.into()),
-        }
-    }
-}
-
-#[derive(Debug, Clone, TypePath)]
-pub struct StaticParticle {
-    pub image: ResourceLocation<ParticleSpriteResource>,
-}
-impl From<StaticParticleCodec> for StaticParticle {
-    fn from(codec: StaticParticleCodec) -> Self {
-        Self { image: codec.image }
-    }
-}
-
-#[derive(Debug, Clone, TypePath)]
-pub struct AnimatedParticle {
-    pub animation: ResourceLocation<AnimationResource>,
-}
-impl From<AnimatedParticleCodec> for AnimatedParticle {
-    fn from(codec: AnimatedParticleCodec) -> Self {
-        Self {
-            animation: codec.animation,
+            ParticleImageCodec::Static(sprite) => Self::Static(sprite),
+            ParticleImageCodec::Animated(animation) => Self::Animated(animation),
         }
     }
 }

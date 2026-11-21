@@ -20,7 +20,10 @@ pub use crate::codec::{
         },
     },
     collider::{CapsuleCodec, ColliderCodec, ColliderDataCodec},
-    particle::{AnimatedParticleCodec, ParticleCodec, ParticleImageCodec, StaticParticleCodec},
+    particle::{
+        ParticleCodec, ParticleDurationCodec, ParticleImageCodec,
+        ParticleSettingsCodec,
+    },
     room::RoomCodec,
     sprite::TextureAtlasCodec,
     tile::TileCodec,
