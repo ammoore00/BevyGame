@@ -38,15 +38,18 @@ impl From<ParticleCodec> for ParticleDefinition {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, TypePath)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, TypePath, CopyGetters)]
 pub struct ParticleSettings {
     /// Whether the particle should always be rendered on top of other objects
     ///
     /// `true`: Render on top of other objects
     /// `false`: use the accurate projection of the particle's coordinates when rendering
+    // TODO: Implement
+    #[getset(get_copy = "pub")]
     render_over: bool,
     
     /// How long the particle should last
+    #[getset(get_copy = "pub")]
     duration: ParticleDuration,
     
     // TODO: Support for moving particles, maybe physics collision

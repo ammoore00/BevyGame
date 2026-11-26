@@ -1,16 +1,96 @@
 use assets::resource::{
-    AnimationResource, ParticleImage, ParticleResource, ParticleSpriteResource,
+    AnimationResource, ParticleDefinition, ParticleDuration, ParticleImage, ParticleResource, ParticleSpriteResource,
 };
 use bevy::prelude::*;
-use common::{WorldCoords, WorldPosition, marker};
+use common::{GameplaySystems, PausableSystems, WorldCoords, WorldPosition};
 use data::prelude::{ResourceLocation, SystemRegistry};
+use rand::{RngExt, rng};
 use render_api::animation::{AnimationSettings, PlayAnimation};
+use std::time::Duration;
 
 pub(super) fn plugin(app: &mut App) {
+    app.add_systems(
+        Update,
+        update_particles
+            .in_set(GameplaySystems)
+            .in_set(PausableSystems),
+    );
+
     app.add_observer(on_particle_spawn_event);
 }
 
-marker!(Particle);
+fn update_particles(
+    particle_query: Query<(Entity, &mut Particle)>,
+    time: Res<Time>,
+    mut commands: Commands,
+) {
+    for (entity, mut data) in particle_query {
+        data.timer.tick(time.delta());
+
+        if data.timer.just_finished() {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+#[derive(Component, Debug, Clone)]
+pub struct Particle {
+    timer: Timer,
+}
+impl Particle {
+    fn new(
+        definition: &ParticleDefinition,
+        animation_context: &SystemRegistry<AnimationResource>,
+    ) -> Self {
+        const FALLBACK_DURATION: Duration = Duration::from_millis(100);
+
+        let duration = match definition.settings().duration() {
+            // If the particle is set to sync to the animation
+            ParticleDuration::SyncToAnimation => match definition.image() {
+                // If it is not animated, then fall back to a default value with an error
+                ParticleImage::Static(_) => FALLBACK_DURATION,
+                // If it is animated, get that animation's data
+                ParticleImage::Animated(animation_loc) => {
+                    let result = animation_context
+                        .get_asset(animation_loc)
+                        .ok_or_else(|| {
+                            BevyError::error(format!(
+                                "Failed to get animation resource {}",
+                                animation_loc
+                            ))
+                        })
+                        .and_then(|animation| {
+                            animation.as_resolved().ok_or_else(|| {
+                                BevyError::error(format!(
+                                    "Animation was not resolved: {}",
+                                    animation_loc
+                                ))
+                            })
+                        });
+
+                    match result {
+                        // If the animation was successfully retrieved, then use it
+                        Ok(animation) => animation.frame_data().total_duration(),
+                        // Otherwise, fall back to a default value with an error
+                        Err(err) => {
+                            error!(
+                                "Cannot sync particle duration to animation for particle: {}",
+                                err
+                            );
+                            FALLBACK_DURATION
+                        }
+                    }
+                }
+            },
+            ParticleDuration::Duration(duration) => duration,
+            ParticleDuration::Range(min, max) => rng().random_range(min..=max),
+        };
+
+        let timer = Timer::new(duration, TimerMode::Once);
+
+        Self { timer }
+    }
+}
 
 #[derive(Event, Clone, Debug)]
 pub struct ParticleSpawnEvent {
@@ -42,7 +122,8 @@ fn on_particle_spawn_event(
         return;
     };
 
-    let entity = commands.spawn(Particle).id();
+    let particle_component = Particle::new(particle, &animation_context);
+    let entity = commands.spawn(particle_component).id();
 
     match event.coords {
         ParticleCoords::Absolute(coords) => {

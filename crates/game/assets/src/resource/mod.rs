@@ -18,7 +18,7 @@ pub use {
     audio::{AudioRegistry, AudioResource},
     font::FontBuilder,
     particle::{
-        ParticleDefinition, ParticleImage, ParticleResource, ParticleSettings,
+        ParticleDefinition, ParticleDuration, ParticleImage, ParticleResource, ParticleSettings,
         ParticleSpriteResource,
     },
     ui::{

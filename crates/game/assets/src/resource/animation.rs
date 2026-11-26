@@ -133,6 +133,13 @@ impl FrameData {
         self.get_frame_index(frame)
             .expect("Frame index out of bounds")
     }
+    
+    pub fn total_duration(&self) -> Duration {
+        match self {
+            FrameData::FixedInterval(fixed) => fixed.total_duration(),
+            FrameData::Distinct(distinct) => distinct.total_duration(),
+        }
+    }
 }
 
 impl From<FrameDataCodec> for FrameData {
@@ -151,6 +158,11 @@ pub struct FixedInterval {
     interval: Duration,
     indices: Vec<usize>,
 }
+impl FixedInterval {
+    pub fn total_duration(&self) -> Duration {
+        self.interval * self.indices.len() as u32
+    }
+}
 impl From<FixedIntervalCodec> for FixedInterval {
     fn from(value: FixedIntervalCodec) -> Self {
         FixedInterval {
@@ -163,6 +175,11 @@ impl From<FixedIntervalCodec> for FixedInterval {
 #[derive(Debug, Clone, PartialEq, Eq, Reflect)]
 pub struct Distinct {
     indices: Vec<(usize, Duration)>,
+}
+impl Distinct {
+    pub fn total_duration(&self) -> Duration {
+        self.indices.iter().map(|(_, duration)| duration).sum()
+    }
 }
 impl From<DistinctCodec> for Distinct {
     fn from(value: DistinctCodec) -> Self {
