@@ -1,7 +1,5 @@
 use crate::WriteError;
-use crate::character::{
-    AttackSetData, CharacterData, create_character, write_animation_set_with_image,
-};
+use crate::character::{AttackSetData, CharacterData, create_character, animation_set_with_image, CharacterAnimationListData};
 use crate::defs::characters::basic_attack;
 use assets::codec::{
     ActionStateCodec, CapsuleCodec, CharacterAnimationListCodec, ColliderDataCodec, DistinctCodec,
@@ -19,33 +17,33 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
     };
 
     let idle =
-        write_animation_set_with_image("test/idle", "player/idle", 64, 64, fixed(12, 150))?;
+        animation_set_with_image("test/idle", "player/idle", 64, 64, fixed(12, 150));
     animation_map.insert(ActionStateCodec::Idle, idle.into());
 
     let walking =
-        write_animation_set_with_image("test/walking", "player/walking", 64, 64, fixed(8, 50))?;
+        animation_set_with_image("test/walking", "player/walking", 64, 64, fixed(8, 50));
     animation_map.insert(ActionStateCodec::Walking, walking.into());
 
     let running =
-        write_animation_set_with_image("test/running", "player/running", 64, 64, fixed(8, 50))?;
+        animation_set_with_image("test/running", "player/running", 64, 64, fixed(8, 50));
     animation_map.insert(ActionStateCodec::Running, running.into());
 
-    let sprinting = write_animation_set_with_image(
+    let sprinting = animation_set_with_image(
         "test/sprinting",
         "player/running",
         64,
         64,
         fixed(8, 35),
-    )?;
+    );
     animation_map.insert(ActionStateCodec::Sprinting, sprinting.into());
 
-    let dodging = write_animation_set_with_image(
+    let dodging = animation_set_with_image(
         "test/rolling",
         "player/rolling",
         48,
         48,
         fixed(11, 35),
-    )?;
+    );
     animation_map.insert(ActionStateCodec::Dodging, dodging.into());
 
     // Attacks
@@ -61,13 +59,13 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
     let mut intervals = vec![50; 8];
     intervals[1] = 200;
 
-    let basic_attack_animation = write_animation_set_with_image(
+    let basic_attack_animation = animation_set_with_image(
         basic_attack_loc,
         basic_attack_image,
         96,
         96,
         FrameDataCodec::Distinct(DistinctCodec::new(intervals)),
-    )?;
+    );
 
     let mut attack_animation_map = HashMap::new();
     attack_animation_map.insert(
@@ -84,7 +82,7 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
         radius: 0.25,
     });
 
-    let animation_list = CharacterAnimationListCodec::new(animation_map, attack_animation_map);
+    let animation_list = CharacterAnimationListData::new(animation_map, attack_animation_map);
 
     let data = CharacterData::new("test", collider)
         .with_animations(animation_list)

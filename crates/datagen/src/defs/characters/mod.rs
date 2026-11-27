@@ -1,21 +1,18 @@
 mod player;
 mod test_npc;
 
-use crate::character::{AnimationData, AttackData, CharacterAnimationSetData};
+use crate::character::AttackData;
 use crate::defs::characters::player::generate_player;
 use crate::defs::characters::test_npc::generate_test_npc;
-use crate::{WriteError, create_dir, write_data};
+use crate::{WriteError, create_dir};
 use assets::codec::{
-    AnimationCodec, ColliderCodec, ColliderDataCodec, DamageKind, FrameDataCodec, HealthEventKind,
-    HitboxCodec, KeyFrameCodec,
+    ColliderCodec, ColliderDataCodec, DamageKind, HealthEventKind, HitboxCodec, KeyFrameCodec,
 };
 use assets::resource::AnimationResource;
 use assets::resource::characters::{
     AiResource, AttackResource, AttackSetResource, CharacterResource,
 };
-use common::Facing;
 use data::prelude::ResourceKind;
-use enum_map::enum_map;
 
 pub fn generate_characters() -> Result<(), WriteError> {
     create_dir(CharacterResource::ROOT_DIR)?;

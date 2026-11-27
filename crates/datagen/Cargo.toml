@@ -8,6 +8,7 @@ assets = { workspace = true }
 common = { workspace = true }
 data = { workspace = true }
 
+derive-new = { workspace = true }
 enum-map = { workspace = true }
 getset = { workspace = true }
 ron = { workspace = true }

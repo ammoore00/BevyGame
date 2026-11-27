@@ -1,18 +1,14 @@
-use crate::sprite::TextureAtlasData;
+use crate::animation::{create_animation, AnimationData};
 use crate::{WriteError, write_data};
 use assets::DefaultOption;
-use assets::codec::{
-    AllowedStatesCodec, AnimationCodec, AttackCodec, AttackSetCodec, CharacterAnimationListCodec,
-    CharacterAnimationSetCodec, CharacterCodec, ColliderCodec, ColliderDataCodec, FrameDataCodec,
-    HealthCodec, KeyFrameCodec, TextureAtlasCodec,
-};
+use assets::codec::{ActionStateCodec, AllowedStatesCodec, AttackCodec, AttackSetCodec, CharacterAnimationListCodec, CharacterAnimationSetCodec, CharacterCodec, ColliderCodec, ColliderDataCodec, FrameDataCodec, HealthCodec, KeyFrameCodec};
 use assets::resource::characters::{
     AiResource, AttackResource, AttackSetResource, CharacterResource,
 };
-use assets::resource::{AnimationResource, SpriteResource};
 use common::Facing;
 use data::prelude::*;
 use enum_map::{EnumMap, enum_map};
+use std::collections::HashMap;
 
 pub fn create_character(character_data: CharacterData) -> Result<(), WriteError> {
     let attack_set = character_data.attack_set.clone();
@@ -32,14 +28,21 @@ pub fn create_character(character_data: CharacterData) -> Result<(), WriteError>
             write_data(loc, &codec)?;
         }
     }
+    
+    // Write animations to disk
+    for (_, animation_set) in character_data.animations.standard_animations.iter() {
+        create_animation_set(animation_set)?;
+    }
+    
+    for (_, animation_set) in character_data.animations.attack_animations.iter() {
+        create_animation_set(animation_set)?;
+    }
 
     // Write the characters data to disk
     let loc = character_data.loc.clone();
     let codec = CharacterCodec::from(character_data);
-    println!("Writing characters data to: {}", loc.as_path().display());
-    write_data(loc, &codec)?;
-
-    Ok(())
+    println!("Writing character data to: {}", loc.as_path().display());
+    write_data(loc, &codec)
 }
 
 #[derive(getset::WithSetters)]
@@ -51,7 +54,7 @@ pub struct CharacterData {
     #[getset(set_with)]
     allowed_states: AllowedStatesCodec,
     #[getset(set_with = "pub")]
-    animations: CharacterAnimationListCodec,
+    animations: CharacterAnimationListData,
 
     attack_set: Option<AttackSetData>,
 
@@ -65,7 +68,7 @@ impl CharacterData {
             collider,
             health_params: HealthCodec::default(),
             allowed_states: AllowedStatesCodec::default(),
-            animations: CharacterAnimationListCodec::default(),
+            animations: CharacterAnimationListData::default(),
 
             attack_set: None,
 
@@ -102,7 +105,7 @@ impl From<CharacterData> for CharacterCodec {
             collider,
             health_params: value.health_params,
             allowed_states: Some(value.allowed_states).into(),
-            animations: value.animations,
+            animations: value.animations.into(),
 
             attack_set: attack_set.into(),
 
@@ -111,52 +114,35 @@ impl From<CharacterData> for CharacterCodec {
     }
 }
 
-pub struct CharacterAnimationSetData(pub EnumMap<Facing, String>);
-impl From<CharacterAnimationSetData> for CharacterAnimationSetCodec {
-    fn from(value: CharacterAnimationSetData) -> Self {
-        CharacterAnimationSetCodec(value.0.map(|facing, loc| loc.parse().unwrap()))
+fn create_animation_set(animation_set: &CharacterAnimationSetData) -> Result<(), WriteError> {
+    for data in animation_set.data.values() {
+        create_animation(data.clone())?;
+    }
+    Ok(())
+}
+
+#[derive(Default, Debug, Clone, derive_new::new)]
+pub struct CharacterAnimationListData {
+    pub standard_animations: HashMap<ActionStateCodec, CharacterAnimationSetData>,
+    pub attack_animations: HashMap<ResourceLocation<AttackResource>, CharacterAnimationSetData>,
+}
+impl From<CharacterAnimationListData> for CharacterAnimationListCodec {
+    fn from(value: CharacterAnimationListData) -> Self {
+        Self {
+            standard_animations: value.standard_animations.into_iter().map(|(k, v)| (k.into(), v.into())).collect(),
+            attack_animations: value.attack_animations.into_iter().map(|(k, v)| (k.into(), v.into())).collect(),
+        }
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct AnimationData {
-    pub loc: ResourceLocation<AnimationResource>,
-    pub image: ResourceLocation<SpriteResource>,
-    pub atlas: TextureAtlasCodec,
-    pub frame_data: FrameDataCodec,
+pub struct CharacterAnimationSetData {
+    pub locs: EnumMap<Facing, String>,
+    pub data: EnumMap<Facing, AnimationData>,
 }
-impl AnimationData {
-    pub fn new(loc: &str, width: u32, height: u32, frame_data: FrameDataCodec) -> Self {
-        let atlas = TextureAtlasData::new(
-            width,
-            height,
-            frame_data.num_frames() as u32,
-            ANIMATION_ROWS,
-        );
-
-        Self {
-            loc: loc.parse().unwrap(),
-            image: loc.parse().unwrap(),
-            atlas: atlas.into(),
-            frame_data,
-        }
-    }
-
-    pub fn with_image(self, loc: &str) -> Self {
-        Self {
-            image: loc.parse().unwrap(),
-            ..self
-        }
-    }
-}
-impl From<AnimationData> for AnimationCodec {
-    fn from(value: AnimationData) -> Self {
-        Self {
-            format: LATEST_ANIMATION_FORMAT,
-            image: value.image,
-            atlas: value.atlas,
-            frame_data: value.frame_data,
-        }
+impl From<CharacterAnimationSetData> for CharacterAnimationSetCodec {
+    fn from(value: CharacterAnimationSetData) -> Self {
+        CharacterAnimationSetCodec(value.locs.map(|facing, loc| loc.parse().unwrap()))
     }
 }
 
@@ -218,32 +204,31 @@ impl AttackSetData {
 }
 
 const LATEST_CHARACTER_FORMAT: u8 = 1;
-const LATEST_ANIMATION_FORMAT: u8 = 1;
 const LATEST_ATTACK_FORMAT: u8 = 1;
 const LATEST_ATTACK_SET_FORMAT: u8 = 1;
 const LATEST_COLLIDER_FORMAT: u8 = 1;
 
 const ANIMATION_ROWS: u32 = 8;
 
-pub fn write_animation_set(
+pub fn animation_set(
     loc: &str,
     width: u32,
     height: u32,
     frame_data: FrameDataCodec,
-) -> Result<CharacterAnimationSetData, WriteError> {
-    write_animation_set_with_image(loc, loc, width, height, frame_data)
+) -> CharacterAnimationSetData {
+    animation_set_with_image(loc, loc, width, height, frame_data)
 }
 
-pub fn write_animation_set_with_image(
+pub fn animation_set_with_image(
     loc: &str,
     image_loc: &str,
     width: u32,
     height: u32,
     frame_data: FrameDataCodec,
-) -> Result<CharacterAnimationSetData, WriteError> {
+) -> CharacterAnimationSetData {
     let num_frames = frame_data.num_frames();
 
-    let map = enum_map! {
+    let locs = enum_map! {
         Facing::NorthWest => "northwest",
         Facing::North => "north",
         Facing::NorthEast => "northeast",
@@ -254,20 +239,28 @@ pub fn write_animation_set_with_image(
         Facing::West => "west",
     };
 
-    map.iter().try_for_each(|(facing, ext)| {
-        let frame_data = frame_data.clone_with_offset(facing as usize * num_frames);
-        let loc = format!("{}/{}", loc, ext);
+    let data = locs
+        .iter()
+        .map(|(facing, ext)| {
+            let frame_data = frame_data.clone_with_offset(facing as usize * num_frames);
+            let loc = format!("{}/{}", loc, ext);
 
-        // Animation expects generic sprite location, so prepend the characters directory
-        let image_loc = format!("characters/{}", image_loc);
+            // Animation expects generic sprite location, so prepend the characters directory
+            let image_loc = format!("characters/{}", image_loc);
 
-        let animation = AnimationData::new(loc.as_str(), width, height, frame_data)
-            .with_image(image_loc.as_str());
+            const FACING_COUNT: u32 = 8;
+            let animation =
+                AnimationData::new(loc.as_str(), width, height, frame_data, FACING_COUNT)
+                    .with_image(image_loc.as_str());
 
-        write_data(animation.loc.clone(), &AnimationCodec::from(animation))
-    })?;
+            (facing, animation)
+        })
+        .collect::<HashMap<_, _>>();
 
-    Ok(CharacterAnimationSetData(
-        map.map(|_, s| format!("{}/{}", loc, s)),
-    ))
+    let data = EnumMap::try_from_fn(|facing| data.get(&facing).cloned().ok_or(())).unwrap();
+
+    CharacterAnimationSetData {
+        locs: locs.map(|_, s| format!("{}/{}", loc, s)),
+        data,
+    }
 }

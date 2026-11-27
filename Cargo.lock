@@ -2578,6 +2578,7 @@ dependencies = [
  "assets",
  "common",
  "data",
+ "derive-new",
  "enum-map",
  "getset",
  "ron",
