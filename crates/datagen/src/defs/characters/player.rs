@@ -38,7 +38,7 @@ pub fn generate_player() -> Result<(), WriteError> {
     let basic_attack = basic_attack(basic_attack_loc, false);
     attacks.push(basic_attack);
 
-    let intervals = vec![50; 8];
+    let intervals = vec![50; 7];
 
     let basic_attack_animation = animation_set(
         basic_attack_loc,

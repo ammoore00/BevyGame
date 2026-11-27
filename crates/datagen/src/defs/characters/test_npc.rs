@@ -45,8 +45,8 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
 
     let basic_attack = basic_attack(basic_attack_loc, true);
     attacks.push(basic_attack);
-
-    let mut intervals = vec![50; 8];
+    
+    let mut intervals = vec![50; 7];
     intervals[1] = 200;
 
     let basic_attack_animation = animation_set_with_image(
