@@ -10,7 +10,7 @@ pub struct ParticleCodec {
     pub image: ParticleImageCodec,
 }
 impl ParticleCodec {
-    const LATEST_FORMAT: u8 = 1;
+    pub const LATEST_FORMAT: u8 = 1;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TypePath)]

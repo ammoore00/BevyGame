@@ -14,6 +14,7 @@ mod sprite;
 pub mod tile;
 mod defs;
 mod animation;
+pub mod particle;
 
 static GENERATED_ASSETS: LazyLock<PathBuf> =
     LazyLock::new(|| PathBuf::from(Path::new("../../assets/generated")));
