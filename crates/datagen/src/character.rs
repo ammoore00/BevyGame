@@ -1,7 +1,11 @@
-use crate::animation::{create_animation, AnimationData};
+use crate::animation::{AnimationData, create_animation};
 use crate::{WriteError, write_data};
 use assets::DefaultOption;
-use assets::codec::{ActionStateCodec, AllowedStatesCodec, AttackCodec, AttackSetCodec, CharacterAnimationListCodec, CharacterAnimationSetCodec, CharacterCodec, ColliderCodec, ColliderDataCodec, FrameDataCodec, HealthCodec, KeyFrameCodec};
+use assets::codec::{
+    ActionStateCodec, AllowedStatesCodec, AttackCodec, AttackSetCodec, CharacterAnimationListCodec,
+    CharacterAnimationSetCodec, CharacterCodec, ColliderCodec, ColliderDataCodec, FrameDataCodec,
+    HealthCodec, KeyFrameCodec,
+};
 use assets::resource::characters::{
     AiResource, AttackResource, AttackSetResource, CharacterResource,
 };
@@ -9,6 +13,7 @@ use common::Facing;
 use data::prelude::*;
 use enum_map::{EnumMap, enum_map};
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
 pub fn create_character(character_data: CharacterData) -> Result<(), WriteError> {
     let attack_set = character_data.attack_set.clone();
@@ -28,12 +33,12 @@ pub fn create_character(character_data: CharacterData) -> Result<(), WriteError>
             write_data(loc, &codec)?;
         }
     }
-    
+
     // Write animations to disk
     for (_, animation_set) in character_data.animations.standard_animations.iter() {
         create_animation_set(animation_set)?;
     }
-    
+
     for (_, animation_set) in character_data.animations.attack_animations.iter() {
         create_animation_set(animation_set)?;
     }
@@ -129,8 +134,16 @@ pub struct CharacterAnimationListData {
 impl From<CharacterAnimationListData> for CharacterAnimationListCodec {
     fn from(value: CharacterAnimationListData) -> Self {
         Self {
-            standard_animations: value.standard_animations.into_iter().map(|(k, v)| (k.into(), v.into())).collect(),
-            attack_animations: value.attack_animations.into_iter().map(|(k, v)| (k.into(), v.into())).collect(),
+            standard_animations: value
+                .standard_animations
+                .into_iter()
+                .map(|(k, v)| (k.into(), v.into()))
+                .collect(),
+            attack_animations: value
+                .attack_animations
+                .into_iter()
+                .map(|(k, v)| (k.into(), v.into()))
+                .collect(),
         }
     }
 }
@@ -219,6 +232,19 @@ pub fn animation_set(
     animation_set_with_image(loc, loc, width, height, frame_data)
 }
 
+static FACING_LOCS: LazyLock<EnumMap<Facing, &str>> = LazyLock::new(|| {
+    enum_map! {
+        Facing::NorthWest => "northwest",
+        Facing::North => "north",
+        Facing::NorthEast => "northeast",
+        Facing::East => "east",
+        Facing::SouthEast => "southeast",
+        Facing::South => "south",
+        Facing::SouthWest => "southwest",
+        Facing::West => "west",
+    }
+});
+
 pub fn animation_set_with_image(
     loc: &str,
     image_loc: &str,
@@ -228,18 +254,7 @@ pub fn animation_set_with_image(
 ) -> CharacterAnimationSetData {
     let num_frames = frame_data.num_frames();
 
-    let locs = enum_map! {
-        Facing::NorthWest => "northwest",
-        Facing::North => "north",
-        Facing::NorthEast => "northeast",
-        Facing::East => "east",
-        Facing::SouthEast => "southeast",
-        Facing::South => "south",
-        Facing::SouthWest => "southwest",
-        Facing::West => "west",
-    };
-
-    let data = locs
+    let data = FACING_LOCS
         .iter()
         .map(|(facing, ext)| {
             let frame_data = frame_data.clone_with_offset(facing as usize * num_frames);
@@ -260,7 +275,7 @@ pub fn animation_set_with_image(
     let data = EnumMap::try_from_fn(|facing| data.get(&facing).cloned().ok_or(())).unwrap();
 
     CharacterAnimationSetData {
-        locs: locs.map(|_, s| format!("{}/{}", loc, s)),
+        locs: FACING_LOCS.map(|_, s| format!("{}/{}", loc, s)),
         data,
     }
 }
