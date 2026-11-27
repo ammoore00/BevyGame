@@ -92,8 +92,8 @@ impl Particle {
     }
 }
 
-#[derive(Event, Clone, Debug)]
-pub struct ParticleSpawnEvent {
+#[derive(Event, Clone, Debug, derive_new::new)]
+pub struct SpawnParticle {
     /// Location of the particle resource
     loc: ResourceLocation<ParticleResource>,
 
@@ -111,7 +111,7 @@ pub enum ParticleCoords {
 }
 
 fn on_particle_spawn_event(
-    event: On<ParticleSpawnEvent>,
+    event: On<SpawnParticle>,
     particle_context: SystemRegistry<ParticleResource>,
     sprite_context: SystemRegistry<ParticleSpriteResource>,
     animation_context: SystemRegistry<AnimationResource>,

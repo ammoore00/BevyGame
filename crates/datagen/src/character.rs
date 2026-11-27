@@ -327,7 +327,7 @@ pub fn animation_set_with_image(
     let data = EnumMap::try_from_fn(|facing| data.get(&facing).cloned().ok_or(())).unwrap();
 
     CharacterAnimationSetData {
-        locs: FACING_LOCS.map(|_, s| format!("{}/{}", loc, s)),
+        locs: FACING_LOCS.map(|_, s| format!("characters/{}/{}", loc, s)),
         data,
     }
 }

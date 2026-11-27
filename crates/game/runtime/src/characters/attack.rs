@@ -1,3 +1,4 @@
+use crate::characters::animation::CharacterVisuals;
 use crate::characters::health::{AddIFrames, HealthEvent};
 use crate::characters::stamina::StaminaEvent;
 use crate::characters::state::TrySetStateEvent;
@@ -10,13 +11,14 @@ use common::{
     AppSystems, Facing, GameplaySystems, PausableSystems, WorldPosition, offset_position_to_facing,
 };
 use data::loc::ResourceLocation;
+use getset::{CopyGetters, Getters};
 use physics::{
     Collider, DetectorCollisionResponse, DetectorCollisionsProcessedMessage, PhysicsData,
 };
 use std::collections::HashMap;
 use std::slice;
 use std::time::Duration;
-use getset::{CopyGetters, Getters};
+use crate::particle::{ParticleCoords, SpawnParticle};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
@@ -27,7 +29,7 @@ pub(super) fn plugin(app: &mut App) {
                 .in_set(GameplaySystems)
                 .in_set(PausableSystems),
             process_attack_hits.in_set(DetectorCollisionResponse),
-        )
+        ),
     );
 
     app.add_observer(on_try_attack);
@@ -78,13 +80,15 @@ pub struct AttackValidated {
 
 fn on_attack_success(
     event: On<AttackValidated>,
-    context: AttackContext,
+    visuals_query: Query<&CharacterVisuals>,
+    attack_context: AttackContext,
     mut commands: Commands,
 ) {
     // Unwrap is safe because this event is only triggered if the checks from `on_try_attack` pass
-    let attack_def = context.attack_registry.get_asset(&event.attack).unwrap();
-
-    // TODO: Trigger animation and particle event
+    let attack_def = attack_context
+        .attack_registry
+        .get_asset(&event.attack)
+        .unwrap();
 
     commands.entity(event.entity).insert(CurrentAttack::new(
         event.attack.clone(),
@@ -92,11 +96,30 @@ fn on_attack_success(
     ));
 
     commands.trigger(StaminaEvent::new(event.entity, attack_def.stamina_cost()));
-    
+
     commands.trigger(AttackSuccessEvent {
         entity: event.entity,
         attack: event.attack.clone(),
     });
+    
+    // Trigger the attack particle if present
+    let Ok(visuals) = visuals_query.get(event.entity) else {
+        error!("Character entity missing visuals");
+        return;
+    };
+    
+    let Some(attack_visuals) = visuals.attacks().get(&event.attack) else {
+        error!("Character entity missing attack visuals");
+        return;
+    };
+    
+    if let Some(particle_set) = attack_visuals.particles() {
+        let particle = particle_set.get(event.facing).clone();
+        let coords = ParticleCoords::Relative {
+            parent: event.entity
+        };
+        commands.trigger(SpawnParticle::new(particle, coords));
+    }
 }
 
 /// Event triggered on the successful execution of an attack

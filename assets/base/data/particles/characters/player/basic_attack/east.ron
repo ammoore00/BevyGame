@@ -4,5 +4,5 @@
         render_over: true,
         duration: SyncToAnimation,
     ),
-    image: Animated("base:player/basic_attack/particle/east"),
+    image: Animated("base:characters/player/basic_attack/particle/east"),
 )
