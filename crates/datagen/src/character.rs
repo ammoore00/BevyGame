@@ -1,11 +1,12 @@
 use crate::animation::{AnimationData, create_animation};
-use crate::particle::{create_particle, ParticleData};
+use crate::particle::{ParticleData, ParticleImageData, create_particle};
 use crate::{WriteError, write_data};
 use assets::DefaultOption;
 use assets::codec::{
     ActionStateCodec, AllowedStatesCodec, AttackCodec, AttackSetCodec, AttackVisualsCodec,
     CharacterAnimationSetCodec, CharacterCodec, CharacterParticleSetCodec, CharacterVisualsCodec,
     ColliderCodec, ColliderDataCodec, FrameDataCodec, HealthCodec, KeyFrameCodec,
+    ParticleSettingsCodec,
 };
 use assets::resource::characters::{
     AiResource, AttackResource, AttackSetResource, CharacterResource,
@@ -43,7 +44,7 @@ pub fn create_character(character_data: CharacterData) -> Result<(), WriteError>
 
     for (_, attack_visuals) in character_data.animations.attack_animations.iter() {
         create_animation_set(&attack_visuals.animations)?;
-        
+
         if let Some(ref particle_set) = attack_visuals.particles {
             create_particle_set(particle_set)?;
         }
@@ -195,7 +196,7 @@ impl AttackVisualsData {
             particles: None,
         }
     }
-    
+
     pub fn with_particles(mut self, particles: CharacterParticleSetData) -> Self {
         self.particles = Some(particles);
         self
@@ -272,15 +273,6 @@ const LATEST_ATTACK_FORMAT: u8 = 1;
 const LATEST_ATTACK_SET_FORMAT: u8 = 1;
 const LATEST_COLLIDER_FORMAT: u8 = 1;
 
-pub fn animation_set(
-    loc: &str,
-    width: u32,
-    height: u32,
-    frame_data: FrameDataCodec,
-) -> CharacterAnimationSetData {
-    animation_set_with_image(loc, loc, width, height, frame_data)
-}
-
 static FACING_LOCS: LazyLock<EnumMap<Facing, &str>> = LazyLock::new(|| {
     enum_map! {
         Facing::NorthWest => "northwest",
@@ -293,6 +285,15 @@ static FACING_LOCS: LazyLock<EnumMap<Facing, &str>> = LazyLock::new(|| {
         Facing::West => "west",
     }
 });
+
+pub fn animation_set(
+    loc: &str,
+    width: u32,
+    height: u32,
+    frame_data: FrameDataCodec,
+) -> CharacterAnimationSetData {
+    animation_set_with_image(loc, loc, width, height, frame_data)
+}
 
 pub fn animation_set_with_image(
     loc: &str,
@@ -307,7 +308,9 @@ pub fn animation_set_with_image(
         .iter()
         .map(|(facing, ext)| {
             let frame_data = frame_data.clone_with_offset(facing as usize * num_frames);
-            let loc = format!("{}/{}", loc, ext);
+            
+            // Animation sets are only used for characters, so prepend the characters subdirectory to categorize
+            let loc = format!("characters/{}/{}", loc, ext);
 
             // Animation expects generic sprite location, so prepend the characters directory
             let image_loc = format!("characters/{}", image_loc);
@@ -324,6 +327,38 @@ pub fn animation_set_with_image(
     let data = EnumMap::try_from_fn(|facing| data.get(&facing).cloned().ok_or(())).unwrap();
 
     CharacterAnimationSetData {
+        locs: FACING_LOCS.map(|_, s| format!("{}/{}", loc, s)),
+        data,
+    }
+}
+
+pub fn particle_set(
+    loc: &str,
+    settings: ParticleSettingsCodec,
+    animation_set: CharacterAnimationSetData,
+) -> CharacterParticleSetData {
+    let data = FACING_LOCS
+        .iter()
+        .map(|(facing, ext)| {
+            let animation_loc = animation_set.locs[facing].clone().parse().unwrap();
+            let animation_data = animation_set.data[facing].clone();
+
+            let animation = ParticleImageData::Animated {
+                loc: animation_loc,
+                data: animation_data,
+            };
+            
+            let particle_loc = format!("{}/{}", loc, ext);
+            let particle_data =
+                ParticleData::new(particle_loc.as_str(), settings.clone(), animation);
+
+            (facing, particle_data)
+        })
+        .collect::<HashMap<_, _>>();
+
+    let data = EnumMap::try_from_fn(|facing| data.get(&facing).cloned().ok_or(())).unwrap();
+
+    CharacterParticleSetData {
         locs: FACING_LOCS.map(|_, s| format!("{}/{}", loc, s)),
         data,
     }

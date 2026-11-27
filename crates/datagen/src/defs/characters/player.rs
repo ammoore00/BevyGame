@@ -1,10 +1,7 @@
 use crate::WriteError;
-use crate::character::{create_character, animation_set, animation_set_with_image, AttackSetData, CharacterVisualsData, CharacterData, AttackVisualsData};
+use crate::character::{create_character, animation_set, animation_set_with_image, AttackSetData, CharacterVisualsData, CharacterData, AttackVisualsData, particle_set};
 use crate::defs::characters::basic_attack;
-use assets::codec::{
-    ActionStateCodec, CapsuleCodec, CharacterVisualsCodec, ColliderDataCodec, DistinctCodec,
-    FixedIntervalCodec, FrameDataCodec,
-};
+use assets::codec::{ActionStateCodec, CapsuleCodec, CharacterVisualsCodec, ColliderDataCodec, DistinctCodec, FixedIntervalCodec, FrameDataCodec, ParticleDurationCodec, ParticleSettingsCodec};
 use std::collections::HashMap;
 
 pub fn generate_player() -> Result<(), WriteError> {
@@ -37,22 +34,36 @@ pub fn generate_player() -> Result<(), WriteError> {
     let mut attacks = Vec::new();
 
     let basic_attack_loc = "player/basic_attack";
-    let basic_attack_image = "player/basic_attack";
 
     let basic_attack = basic_attack(basic_attack_loc, false);
     attacks.push(basic_attack);
 
     let intervals = vec![50; 8];
 
-    let basic_attack_animation = animation_set_with_image(
+    let basic_attack_animation = animation_set(
         basic_attack_loc,
-        basic_attack_image,
         96,
         96,
-        FrameDataCodec::Distinct(DistinctCodec::new(intervals)),
+        FrameDataCodec::Distinct(DistinctCodec::new(intervals.clone())),
     );
     
-    let basic_attack_visuals = AttackVisualsData::new(basic_attack_animation);
+    let basic_attack_particle = particle_set(
+        "characters/player/basic_attack",
+        ParticleSettingsCodec {
+            render_over: true,
+            duration: ParticleDurationCodec::SyncToAnimation,
+        },
+        animation_set_with_image(
+            "player/basic_attack/particle",
+            "player/basic_attack_particle",
+            96,
+            96,
+            FrameDataCodec::Distinct(DistinctCodec::new(intervals)),
+        ),
+    );
+    
+    let basic_attack_visuals = AttackVisualsData::new(basic_attack_animation)
+        .with_particles(basic_attack_particle);
 
     let mut attack_animation_map = HashMap::new();
     attack_animation_map.insert(
