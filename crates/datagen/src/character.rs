@@ -14,6 +14,8 @@ use data::prelude::*;
 use enum_map::{EnumMap, enum_map};
 use std::collections::HashMap;
 use std::sync::LazyLock;
+use getset::WithSetters;
+use assets::resource::ParticleResource;
 
 pub fn create_character(character_data: CharacterData) -> Result<(), WriteError> {
     let attack_set = character_data.attack_set.clone();
@@ -159,12 +161,14 @@ impl From<CharacterAnimationSetData> for CharacterAnimationSetCodec {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, WithSetters)]
 pub struct AttackData {
     loc: ResourceLocation<AttackResource>,
     duration: u64,
     stamina_cost: u32,
     key_frames: Vec<KeyFrameCodec>,
+    #[getset(set_with = "pub")]
+    particle: Option<ResourceLocation<ParticleResource>>,
 }
 impl From<AttackData> for AttackCodec {
     fn from(value: AttackData) -> Self {
@@ -173,6 +177,7 @@ impl From<AttackData> for AttackCodec {
             duration: value.duration,
             stamina_cost: value.stamina_cost,
             key_frames: value.key_frames,
+            particle: value.particle.into(),
         }
     }
 }
@@ -188,6 +193,7 @@ impl AttackData {
             duration,
             stamina_cost,
             key_frames,
+            particle: None,
         }
     }
 }
