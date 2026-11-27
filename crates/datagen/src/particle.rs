@@ -10,6 +10,7 @@ pub fn create_particle(particle: ParticleData) -> Result<(), WriteError> {
     write_data(loc, &codec)
 }
 
+#[derive(Debug, Clone)]
 pub struct ParticleData {
     pub loc: ResourceLocation<ParticleResource>,
     pub settings: ParticleSettingsCodec,

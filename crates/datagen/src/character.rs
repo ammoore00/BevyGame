@@ -1,10 +1,11 @@
 use crate::animation::{AnimationData, create_animation};
+use crate::particle::{create_particle, ParticleData};
 use crate::{WriteError, write_data};
 use assets::DefaultOption;
 use assets::codec::{
-    ActionStateCodec, AllowedStatesCodec, AttackCodec, AttackSetCodec, CharacterAnimationListCodec,
-    CharacterAnimationSetCodec, CharacterCodec, ColliderCodec, ColliderDataCodec, FrameDataCodec,
-    HealthCodec, KeyFrameCodec,
+    ActionStateCodec, AllowedStatesCodec, AttackCodec, AttackSetCodec, AttackVisualsCodec,
+    CharacterAnimationSetCodec, CharacterCodec, CharacterParticleSetCodec, CharacterVisualsCodec,
+    ColliderCodec, ColliderDataCodec, FrameDataCodec, HealthCodec, KeyFrameCodec,
 };
 use assets::resource::characters::{
     AiResource, AttackResource, AttackSetResource, CharacterResource,
@@ -12,10 +13,9 @@ use assets::resource::characters::{
 use common::Facing;
 use data::prelude::*;
 use enum_map::{EnumMap, enum_map};
+use getset::WithSetters;
 use std::collections::HashMap;
 use std::sync::LazyLock;
-use getset::WithSetters;
-use assets::resource::ParticleResource;
 
 pub fn create_character(character_data: CharacterData) -> Result<(), WriteError> {
     let attack_set = character_data.attack_set.clone();
@@ -36,13 +36,17 @@ pub fn create_character(character_data: CharacterData) -> Result<(), WriteError>
         }
     }
 
-    // Write animations to disk
+    // Write animations and particles to disk
     for (_, animation_set) in character_data.animations.standard_animations.iter() {
         create_animation_set(animation_set)?;
     }
 
-    for (_, animation_set) in character_data.animations.attack_animations.iter() {
-        create_animation_set(animation_set)?;
+    for (_, attack_visuals) in character_data.animations.attack_animations.iter() {
+        create_animation_set(&attack_visuals.animations)?;
+        
+        if let Some(ref particle_set) = attack_visuals.particles {
+            create_particle_set(particle_set)?;
+        }
     }
 
     // Write the characters data to disk
@@ -61,7 +65,7 @@ pub struct CharacterData {
     #[getset(set_with)]
     allowed_states: AllowedStatesCodec,
     #[getset(set_with = "pub")]
-    animations: CharacterAnimationListData,
+    animations: CharacterVisualsData,
 
     attack_set: Option<AttackSetData>,
 
@@ -75,7 +79,7 @@ impl CharacterData {
             collider,
             health_params: HealthCodec::default(),
             allowed_states: AllowedStatesCodec::default(),
-            animations: CharacterAnimationListData::default(),
+            animations: CharacterVisualsData::default(),
 
             attack_set: None,
 
@@ -128,20 +132,27 @@ fn create_animation_set(animation_set: &CharacterAnimationSetData) -> Result<(),
     Ok(())
 }
 
-#[derive(Default, Debug, Clone, derive_new::new)]
-pub struct CharacterAnimationListData {
-    pub standard_animations: HashMap<ActionStateCodec, CharacterAnimationSetData>,
-    pub attack_animations: HashMap<ResourceLocation<AttackResource>, CharacterAnimationSetData>,
+fn create_particle_set(particle_set: &CharacterParticleSetData) -> Result<(), WriteError> {
+    for data in particle_set.data.values() {
+        create_particle(data.clone())?;
+    }
+    Ok(())
 }
-impl From<CharacterAnimationListData> for CharacterAnimationListCodec {
-    fn from(value: CharacterAnimationListData) -> Self {
+
+#[derive(Default, Debug, Clone, derive_new::new)]
+pub struct CharacterVisualsData {
+    pub standard_animations: HashMap<ActionStateCodec, CharacterAnimationSetData>,
+    pub attack_animations: HashMap<ResourceLocation<AttackResource>, AttackVisualsData>,
+}
+impl From<CharacterVisualsData> for CharacterVisualsCodec {
+    fn from(value: CharacterVisualsData) -> Self {
         Self {
-            standard_animations: value
+            animations: value
                 .standard_animations
                 .into_iter()
                 .map(|(k, v)| (k.into(), v.into()))
                 .collect(),
-            attack_animations: value
+            attacks: value
                 .attack_animations
                 .into_iter()
                 .map(|(k, v)| (k.into(), v.into()))
@@ -157,7 +168,45 @@ pub struct CharacterAnimationSetData {
 }
 impl From<CharacterAnimationSetData> for CharacterAnimationSetCodec {
     fn from(value: CharacterAnimationSetData) -> Self {
-        CharacterAnimationSetCodec(value.locs.map(|facing, loc| loc.parse().unwrap()))
+        CharacterAnimationSetCodec(value.locs.map(|_, loc| loc.parse().unwrap()))
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct CharacterParticleSetData {
+    pub locs: EnumMap<Facing, String>,
+    pub data: EnumMap<Facing, ParticleData>,
+}
+impl From<CharacterParticleSetData> for CharacterParticleSetCodec {
+    fn from(value: CharacterParticleSetData) -> Self {
+        CharacterParticleSetCodec(value.locs.map(|_, loc| loc.parse().unwrap()))
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct AttackVisualsData {
+    animations: CharacterAnimationSetData,
+    particles: Option<CharacterParticleSetData>,
+}
+impl AttackVisualsData {
+    pub fn new(animations: CharacterAnimationSetData) -> Self {
+        Self {
+            animations,
+            particles: None,
+        }
+    }
+    
+    pub fn with_particles(mut self, particles: CharacterParticleSetData) -> Self {
+        self.particles = Some(particles);
+        self
+    }
+}
+impl From<AttackVisualsData> for AttackVisualsCodec {
+    fn from(value: AttackVisualsData) -> Self {
+        AttackVisualsCodec {
+            animations: value.animations.into(),
+            particles: value.particles.map(|v| v.into()).into(),
+        }
     }
 }
 
@@ -167,8 +216,6 @@ pub struct AttackData {
     duration: u64,
     stamina_cost: u32,
     key_frames: Vec<KeyFrameCodec>,
-    #[getset(set_with = "pub")]
-    particle: Option<ResourceLocation<ParticleResource>>,
 }
 impl From<AttackData> for AttackCodec {
     fn from(value: AttackData) -> Self {
@@ -177,7 +224,6 @@ impl From<AttackData> for AttackCodec {
             duration: value.duration,
             stamina_cost: value.stamina_cost,
             key_frames: value.key_frames,
-            particle: value.particle.into(),
         }
     }
 }
@@ -193,7 +239,6 @@ impl AttackData {
             duration,
             stamina_cost,
             key_frames,
-            particle: None,
         }
     }
 }
@@ -226,8 +271,6 @@ const LATEST_CHARACTER_FORMAT: u8 = 1;
 const LATEST_ATTACK_FORMAT: u8 = 1;
 const LATEST_ATTACK_SET_FORMAT: u8 = 1;
 const LATEST_COLLIDER_FORMAT: u8 = 1;
-
-const ANIMATION_ROWS: u32 = 8;
 
 pub fn animation_set(
     loc: &str,

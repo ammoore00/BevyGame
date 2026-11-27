@@ -1,8 +1,8 @@
 use crate::action_states::{ALL_STATES, ActionStateCapabilities};
-use crate::codec::{CharacterAnimationListCodec, CharacterCodec, ColliderCodec};
+use crate::codec::{CharacterVisualsCodec, CharacterCodec, ColliderCodec};
 use crate::loader::{LoaderJobManager, RonAssetLoader};
 use crate::maybe::DefaultOption;
-use crate::resource::characters::animation::CharacterAnimationList;
+use crate::resource::characters::visuals::CharacterVisualsDefinition;
 use crate::resource::characters::{AiResource, AttackSetResource};
 use bevy::prelude::*;
 use data::loc::ResourceLocation;
@@ -56,7 +56,7 @@ pub struct ResolvedCharacterData {
     state_capabilities: ActionStateCapabilities,
 
     #[getset(get = "pub")]
-    animations: CharacterAnimationList,
+    animations: CharacterVisualsDefinition,
 
     #[getset(get = "pub")]
     collider: ColliderCodec,
@@ -79,7 +79,7 @@ impl ResolvedCharacterData {
 pub struct PartialCharacterData {
     state_capabilities: ActionStateCapabilities,
 
-    animations: CharacterAnimationListCodec,
+    animations: CharacterVisualsCodec,
 
     collider: ColliderCodec,
 

@@ -5,7 +5,6 @@ use bevy::prelude::*;
 use data::prelude::*;
 use maybe_fields::maybe_fields;
 use serde::{Deserialize, Serialize};
-use crate::resource::ParticleResource;
 
 #[maybe_fields]
 #[derive(Debug, Clone, Serialize, Deserialize, TypePath)]
@@ -17,9 +16,6 @@ pub struct AttackCodec {
     pub stamina_cost: u32,
     /// The list of key frames of the attack, which define the hitboxes and damage for the attack
     pub key_frames: Vec<KeyFrameCodec>,
-    /// The particle to spawn when this attack is triggered
-    // TODO: Add support for multiple particles, particles during the attack, etc
-    pub particle: Maybe<ResourceLocation<ParticleResource>>,
 }
 
 impl AttackCodec {
@@ -33,7 +29,6 @@ impl Default for AttackCodec {
             duration: 150,
             stamina_cost: 0,
             key_frames: Vec::new(),
-            particle: None.into(),
         }
     }
 }

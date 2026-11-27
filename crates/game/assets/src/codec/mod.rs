@@ -12,7 +12,7 @@ pub use crate::codec::{
     character::{
         ActionStateCodec, AllowedStatesCodec, CharacterCodec,
         ai::{AiCodec, AiHearingCodec, AiSensesCodec, AiSightCodec},
-        animation::{CharacterAnimationListCodec, CharacterAnimationSetCodec},
+        visuals::{CharacterVisualsCodec, CharacterAnimationSetCodec, CharacterParticleSetCodec, AttackVisualsCodec},
         attack::{AttackCodec, AttackSetCodec, HitboxCodec, KeyFrameCodec},
         health::{
             DamageKind, DamageModifierCodec, DamageModifierKind, DamageModifierList, HealthCodec,

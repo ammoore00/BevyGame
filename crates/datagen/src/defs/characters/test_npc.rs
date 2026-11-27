@@ -1,8 +1,8 @@
 use crate::WriteError;
-use crate::character::{AttackSetData, CharacterData, create_character, animation_set_with_image, CharacterAnimationListData};
+use crate::character::{AttackSetData, CharacterData, create_character, animation_set_with_image, CharacterVisualsData, AttackVisualsData};
 use crate::defs::characters::basic_attack;
 use assets::codec::{
-    ActionStateCodec, CapsuleCodec, CharacterAnimationListCodec, ColliderDataCodec, DistinctCodec,
+    ActionStateCodec, CapsuleCodec, CharacterVisualsCodec, ColliderDataCodec, DistinctCodec,
     FixedIntervalCodec, FrameDataCodec,
 };
 use std::collections::HashMap;
@@ -66,11 +66,13 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
         96,
         FrameDataCodec::Distinct(DistinctCodec::new(intervals)),
     );
+    
+    let basic_attack_visuals = AttackVisualsData::new(basic_attack_animation);
 
     let mut attack_animation_map = HashMap::new();
     attack_animation_map.insert(
         basic_attack_loc.parse().unwrap(),
-        basic_attack_animation.into(),
+        basic_attack_visuals,
     );
 
     let attack_set = AttackSetData::new(basic_attack_loc, attacks);
@@ -82,7 +84,7 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
         radius: 0.25,
     });
 
-    let animation_list = CharacterAnimationListData::new(animation_map, attack_animation_map);
+    let animation_list = CharacterVisualsData::new(animation_map, attack_animation_map);
 
     let data = CharacterData::new("test", collider)
         .with_animations(animation_list)

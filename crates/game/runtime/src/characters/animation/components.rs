@@ -1,4 +1,4 @@
-use assets::resource::characters::{AttackResource, CharacterAnimationList, CharacterAnimationSet};
+use assets::resource::characters::{AttackResource, CharacterVisualsDefinition, CharacterAnimationSet, AttackVisuals};
 use bevy::prelude::*;
 use common::Facing;
 use data::loc::ResourceLocation;
@@ -24,17 +24,17 @@ impl CharacterAnimationTracker {
 }
 
 #[derive(Component, Debug, Clone, Getters)]
-pub struct AnimationStateMap {
+pub struct CharacterVisuals {
     #[getset(get = "pub")]
-    standard_animations: HashMap<TypeId, CharacterAnimationSet>,
+    animations: HashMap<TypeId, CharacterAnimationSet>,
     #[getset(get = "pub")]
-    attack_animations: HashMap<ResourceLocation<AttackResource>, CharacterAnimationSet>,
+    attacks: HashMap<ResourceLocation<AttackResource>, AttackVisuals>,
 }
-impl AnimationStateMap {
-    pub fn new(animation_list: CharacterAnimationList) -> Self {
+impl CharacterVisuals {
+    pub fn new(animation_list: CharacterVisualsDefinition) -> Self {
         Self {
-            standard_animations: animation_list.standard_animations,
-            attack_animations: animation_list.attack_animations,
+            animations: animation_list.animations,
+            attacks: animation_list.attacks,
         }
     }
 }

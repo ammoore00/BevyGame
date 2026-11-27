@@ -1,8 +1,8 @@
 use crate::WriteError;
-use crate::character::{create_character, animation_set, animation_set_with_image, AttackSetData, CharacterAnimationListData, CharacterData};
+use crate::character::{create_character, animation_set, animation_set_with_image, AttackSetData, CharacterVisualsData, CharacterData, AttackVisualsData};
 use crate::defs::characters::basic_attack;
 use assets::codec::{
-    ActionStateCodec, CapsuleCodec, CharacterAnimationListCodec, ColliderDataCodec, DistinctCodec,
+    ActionStateCodec, CapsuleCodec, CharacterVisualsCodec, ColliderDataCodec, DistinctCodec,
     FixedIntervalCodec, FrameDataCodec,
 };
 use std::collections::HashMap;
@@ -37,11 +37,11 @@ pub fn generate_player() -> Result<(), WriteError> {
     let mut attacks = Vec::new();
 
     let basic_attack_loc = "player/basic_attack";
+    let basic_attack_image = "player/basic_attack";
 
     let basic_attack = basic_attack(basic_attack_loc, false);
     attacks.push(basic_attack);
 
-    let basic_attack_image = "player/basic_attack";
     let intervals = vec![50; 8];
 
     let basic_attack_animation = animation_set_with_image(
@@ -51,11 +51,13 @@ pub fn generate_player() -> Result<(), WriteError> {
         96,
         FrameDataCodec::Distinct(DistinctCodec::new(intervals)),
     );
+    
+    let basic_attack_visuals = AttackVisualsData::new(basic_attack_animation);
 
     let mut attack_animation_map = HashMap::new();
     attack_animation_map.insert(
         basic_attack_loc.parse().unwrap(),
-        basic_attack_animation.into(),
+        basic_attack_visuals,
     );
 
     let attack_set = AttackSetData::new(basic_attack_loc, attacks);
@@ -67,7 +69,7 @@ pub fn generate_player() -> Result<(), WriteError> {
         radius: 0.25,
     });
 
-    let animation_list = CharacterAnimationListData::new(animation_map, attack_animation_map);
+    let animation_list = CharacterVisualsData::new(animation_map, attack_animation_map);
 
     let data = CharacterData::new("player", collider)
         .with_animations(animation_list)

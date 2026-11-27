@@ -9,6 +9,7 @@ pub mod action_states;
 pub mod codec;
 pub mod resource;
 mod maybe;
+pub mod serde_helpers;
 
 pub use crate::state::AssetLoadState;
 // TODO: Lock this re-export behind a datagen feature flag

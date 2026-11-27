@@ -1,7 +1,7 @@
 use crate::action_states::{
     ALL_STATES, Attacking, Dodging, Idle, MOVEMENT_STATES, Running, Sprinting, Walking,
 };
-use crate::codec::character::animation::CharacterAnimationListCodec;
+use crate::codec::character::visuals::CharacterVisualsCodec;
 use crate::codec::character::health::HealthCodec;
 use crate::codec::collider::{CapsuleCodec, ColliderCodec, ColliderDataCodec};
 use crate::maybe::{DefaultOption, Maybe};
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use std::any::TypeId;
 
 pub mod ai;
-pub mod animation;
+pub mod visuals;
 pub mod attack;
 pub mod health;
 
@@ -33,7 +33,7 @@ pub struct CharacterCodec {
     /// Optional - defaults to all states allowed.
     pub allowed_states: Maybe<AllowedStatesCodec>,
     /// Map of animations to states. Does not include attack animations.
-    pub animations: CharacterAnimationListCodec,
+    pub animations: CharacterVisualsCodec,
 
     /// The attack set to use for this character. See `AttackSetCodec` for more.
     ///
@@ -62,7 +62,7 @@ impl Default for CharacterCodec {
             },
             health_params: HealthCodec::default(),
             allowed_states: None.into(),
-            animations: CharacterAnimationListCodec::default(),
+            animations: CharacterVisualsCodec::default(),
 
             attack_set: None.into(),
 

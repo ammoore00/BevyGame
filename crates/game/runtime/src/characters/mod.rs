@@ -1,6 +1,6 @@
 use crate::action_state_scene;
 use crate::prelude::{Health, Player};
-use animation::{AnimationStateMap, CharacterAnimationTracker};
+use animation::{CharacterVisuals, CharacterAnimationTracker};
 use assets::action_states::Idle;
 use assets::resource::AnimationResource;
 use assets::resource::characters::{
@@ -153,12 +153,12 @@ impl PrototypeBuilder for CharacterBuilder {
             .as_resolved()
             .ok_or(BevyError::error(format!("Character data was not resolved: {}", data_loc.0)))?;
 
-        let animation_map = AnimationStateMap::new(data.animations().clone());
+        let animation_map = CharacterVisuals::new(data.animations().clone());
 
         let state_capabilities = data.state_capabilities().clone();
 
         let idle_animation = animation_map
-            .standard_animations()
+            .animations()
             .get(&TypeId::of::<Idle>())
             .cloned()
             .ok_or(BevyError::error(format!("Failed to find idle animation for character {}", data_loc.0)))?;

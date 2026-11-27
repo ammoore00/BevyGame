@@ -1,4 +1,4 @@
-use crate::characters::animation::{AnimationStateMap, CharacterAnimationTracker};
+use crate::characters::animation::{CharacterVisuals, CharacterAnimationTracker};
 use crate::characters::attack::CurrentAttack;
 use crate::characters::state::ActionStateTracker;
 use assets::resource::AnimationResource;
@@ -25,7 +25,7 @@ struct AnimationQueryData {
     entity: Entity,
     action_tracker: &'static ActionStateTracker,
     animation_tracker: &'static mut CharacterAnimationTracker,
-    animation_state_map: &'static AnimationStateMap,
+    animation_state_map: &'static CharacterVisuals,
     facing: &'static Facing,
     current_attack: Option<&'static CurrentAttack>,
 }
@@ -52,7 +52,7 @@ fn update_animation_state(
         };
 
         // If the animation set has not changed, and we still have the same facing, do nothing
-        let set_unchanged = animation_tracker.current_animation == animation_set;
+        let set_unchanged = animation_tracker.current_animation == animation_set.clone();
         if set_unchanged && animation_tracker.last_facing == Some(*facing) {
             continue;
         }
@@ -74,24 +74,22 @@ fn update_animation_state(
     }
 }
 
-pub fn get_animation_set(
+pub fn get_animation_set<'a>(
     state_tracker: &ActionStateTracker,
-    animation_state_map: &AnimationStateMap,
+    visuals: &'a CharacterVisuals,
     attacking_state: Option<&CurrentAttack>,
-) -> Option<CharacterAnimationSet> {
+) -> Option<&'a CharacterAnimationSet> {
     if let Some(attack) = attacking_state
-        && let Some(animation_handle) = animation_state_map
-            .attack_animations()
+        && let Some(attack_visuals) = visuals
+            .attacks()
             .get(attack.loc())
-            .cloned()
     {
-        Some(animation_handle)
-    } else if let Some(animation_handle) = animation_state_map
-        .standard_animations()
+        Some(attack_visuals.animations())
+    } else if let Some(animation_set) = visuals
+        .animations()
         .get(&state_tracker.state_type_id())
-        .cloned()
     {
-        Some(animation_handle)
+        Some(animation_set)
     } else {
         error!("Could not find animation data for state!");
         None
