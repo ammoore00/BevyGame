@@ -45,13 +45,14 @@ fn update_timers(npc_query: Query<&mut AiState>, time: Res<Time>) {
 }
 
 #[derive(QueryData)]
+#[query_data(mutable)]
 struct AiComponents {
     entity: Entity,
     ai_state: &'static AiState,
     ai_behavior: &'static AiBehaviorParams,
 
     pos: &'static WorldPosition,
-    facing: &'static Facing,
+    facing: &'static mut Facing,
 
     target_goal: Option<&'static TargetGoal>,
     follower_state: Option<&'static FollowerState>,
@@ -67,14 +68,14 @@ const MAX_IDLE_TIME: Duration = Duration::from_millis(5000);
 const IDLE_BACK_HOME_DIST: f32 = 1.0;
 
 fn set_ai_state(
-    npc_query: Query<AiComponents>,
+    mut npc_query: Query<AiComponents>,
     player_query: Single<(Entity, &WorldPosition), With<Player>>,
     target_query: Query<&WorldPosition>,
     mut commands: Commands,
 ) {
     let (_, player_pos) = player_query.into_inner();
 
-    for components in npc_query {
+    for mut components in npc_query {
         let mut check_for_aggro = true;
 
         if let Some(leash_distance) = components.ai_behavior.leash_distance()
@@ -133,6 +134,9 @@ fn set_ai_state(
                 let distance = components.pos.0.distance(*target_pos.0);
 
                 if distance < ATTACK_RANGE {
+                    let diff = target_pos.0.0 - components.pos.0.0;
+                    *components.facing = Facing::from(diff.xz());
+                    
                     commands.trigger(TryAttackEvent::new(
                         components.entity,
                         *components.facing,
