@@ -10,18 +10,21 @@ members = [
     "crates/datagen",
     "crates/game/app",
     "crates/game/assets",
+    "crates/game/audio",
     "crates/game/common",
     "crates/game/controls",
     "crates/game/data",
     "crates/game/debug",
     "crates/game/input",
-    "crates/game/physics", "crates/game/render",
+    "crates/game/physics",
+    "crates/game/render",
     "crates/game/runtime",
+    "crates/game/render_api",
     "crates/game/settings",
     "crates/game/widgets",
     "crates/macros/debug_option_derive",
     "crates/macros/define_resource",
-    "crates/macros/maybe_fields", "crates/game/render_api",
+    "crates/macros/maybe_fields",
 ]
 resolver = "2"
 
@@ -74,6 +77,7 @@ tracing = { version = "0.1", features = [
 ] }
 
 assets = { path = "crates/game/assets" }
+audio = { path = "crates/game/audio" }
 common = { path = "crates/game/common" }
 controls = { path = "crates/game/controls" }
 data = { path = "crates/game/data" }

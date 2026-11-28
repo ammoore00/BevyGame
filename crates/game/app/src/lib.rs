@@ -8,6 +8,7 @@ use bevy::feathers::FeathersPlugins;
 use bevy::input_focus::directional_navigation::DirectionalNavigationPlugin;
 use bevy::window::ExitCondition;
 use bevy::{asset::AssetMetaCheck, prelude::*};
+use ::audio::AudioPlugin;
 use controls::ControlsPlugin;
 use debug::DebugPlugin;
 use input::InputPlugin;
@@ -54,6 +55,7 @@ impl Plugin for AppPlugin {
 
         // Add other plugins.
         app.add_plugins((
+            AudioPlugin,
             ControlsPlugin,
             GameSettingsPlugin,
             InputPlugin,
