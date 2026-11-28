@@ -2,7 +2,7 @@
 
 use crate::{menus::Menu, screens::Screen};
 use bevy::{input::common_conditions::input_just_pressed, prelude::*};
-use common::{GameState, GameplaySystems, Pause};
+use common::{GameState, GameplaySystems, Pause, PauseRequester, ReleasePause, RequestPause};
 use input::gamepad::gamepad_just_pressed;
 use runtime::{ResetLevelEvent, SpawnLevelEvent};
 
@@ -44,12 +44,19 @@ fn reset_level(mut commands: Commands) {
     commands.trigger(ResetLevelEvent);
 }
 
-fn unpause(mut next_pause: ResMut<NextState<Pause>>) {
-    next_pause.set(Pause::Unpaused);
+struct MenuPause;
+impl PauseRequester for MenuPause {
+    fn debug_name() -> &'static str {
+        "menu_pause"
+    }
 }
 
-fn pause(mut next_pause: ResMut<NextState<Pause>>) {
-    next_pause.set(Pause::Paused);
+fn unpause(mut commands: Commands) {
+    commands.trigger(ReleasePause::new::<MenuPause>());
+}
+
+fn pause(mut commands: Commands) {
+    commands.trigger(RequestPause::new::<MenuPause>());
 }
 
 fn spawn_pause_overlay(mut commands: Commands) {

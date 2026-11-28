@@ -6,7 +6,7 @@ use bevy::input_focus::{FocusCause, InputFocus};
 use bevy::prelude::*;
 use bevy::text::{EditableText, TextCursorStyle};
 use bevy::ui_widgets::TextInput;
-use common::{marker, GameState, InputBlocker, Pause};
+use common::{marker, GameState, InputBlocker, PauseRequester, ReleasePause, RequestPause};
 use widgets::text::{TINY_FONT_SIZE, TextFormatting, text};
 use widgets::theme::palette::{ERROR_TEXT, PRIMARY_TEXT, SEPIA_2};
 
@@ -63,7 +63,7 @@ fn spawn_command_window() -> impl Scene {
             Node {
                 height: percent(100),
                 width: percent(100),
-                
+
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 justify_content: JustifyContent::FlexEnd,
@@ -77,27 +77,27 @@ fn spawn_command_window() -> impl Scene {
     }
 }
 
+struct CommandWindowPause;
+impl PauseRequester for CommandWindowPause {
+    fn debug_name() -> &'static str {
+        "menu_pause"
+    }
+}
+
 fn set_commands_window_open(
     mut state: ResMut<NextState<CommandsWindowOpen>>,
-    mut paused: ResMut<NextState<Pause>>,
-    paused_previous: Res<State<Pause>>,
+    mut commands: Commands,
 ) {
     state.set(CommandsWindowOpen(true));
-    // Save the previous pause state to be restored later
-    paused.set(Pause::ForcePaused(Box::new(paused_previous.clone())));
+    commands.trigger(RequestPause::new::<CommandWindowPause>());
 }
 
 fn set_commands_window_closed(
     mut state: ResMut<NextState<CommandsWindowOpen>>,
-    mut paused: ResMut<NextState<Pause>>,
-    paused_previous: Res<State<Pause>>,
+    mut commands: Commands,
 ) {
     state.set(CommandsWindowOpen(false));
-
-    // If the previous pause state was ForcePaused, restore the state before the force pause
-    if let Pause::ForcePaused(prev) = paused_previous.clone() {
-        paused.set(*prev);
-    }
+    commands.trigger(ReleasePause::new::<CommandWindowPause>());
 }
 
 #[derive(States, Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
