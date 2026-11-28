@@ -26,6 +26,7 @@ pub mod player;
 pub(crate) mod stamina;
 pub(crate) mod state;
 mod dodge;
+mod movement;
 
 pub(crate) fn plugin(app: &mut App) {
     app.add_plugins((
@@ -33,6 +34,7 @@ pub(crate) fn plugin(app: &mut App) {
         attack::plugin,
         dodge::plugin,
         health::plugin,
+        movement::plugin,
         npc::plugin,
         player::plugin,
         stamina::plugin,

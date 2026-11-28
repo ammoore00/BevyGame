@@ -56,18 +56,12 @@ pub fn get_state(
     get_state_properties(entity, tracker, world).map(|props| props.state)
 }
 
-pub fn _is_in_movement_state(entity: Entity, tracker: &ActionStateTracker, world: &World) -> bool {
-    get_state_properties(entity, tracker, world)
-        .map(|props| props._is_movement)
-        .unwrap_or(false)
+pub struct StateProperties {
+    pub state: Box<dyn ActionState>,
+    pub is_movement: bool,
 }
 
-struct StateProperties {
-    state: Box<dyn ActionState>,
-    _is_movement: bool,
-}
-
-fn get_state_properties(
+pub fn get_state_properties(
     entity: Entity,
     tracker: &ActionStateTracker,
     world: &World,
@@ -92,7 +86,7 @@ fn get_state_properties(
 
         Some(StateProperties {
             state: state.box_clone(),
-            _is_movement: is_movement,
+            is_movement,
         })
     } else {
         None
@@ -214,7 +208,7 @@ pub fn on_state_change(event: On<TrySetStateEvent>, mut commands: Commands) {
 
             // Update the tracker component
             entity_mut.insert(ActionStateTracker::from_box(new_state));
-            
+
             if let Some(callback) = callback {
                 callback(entity, world.commands(), Ok(()));
             }

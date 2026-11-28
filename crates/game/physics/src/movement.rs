@@ -30,7 +30,6 @@ pub(super) fn plugin(app: &mut App) {
                 apply_controller_intent,
                 apply_gravity,
                 apply_passive_friction,
-                update_facing_from_movement,
             )
                 .in_set(PhysicsPipeline::ApplyIntent),
             update_velocity.in_set(PhysicsPipeline::ReactToForces),
@@ -346,17 +345,6 @@ fn process_collisions(
         }
 
         update_ground_state(kinematic_data, pos.0, grounded, ground_normal, &time);
-    }
-}
-
-/// Update the facing angle for characters based on their intended movement
-fn update_facing_from_movement(query: Query<(&MovementController, &mut Facing)>) {
-    for (controller, mut facing) in query {
-        let ground_movement = controller.intent.xz();
-
-        if ground_movement.length() > 1e-6 {
-            *facing = Facing::from(ground_movement);
-        }
     }
 }
 
