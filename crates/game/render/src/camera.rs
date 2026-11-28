@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use common::{AppSystems, MainCamera};
+use common::{GameUpdateSystems, MainCamera};
 use runtime::prelude::Player;
 
 pub(super) fn plugin(app: &mut App) {
@@ -7,7 +7,7 @@ pub(super) fn plugin(app: &mut App) {
     
     app.add_systems(
         FixedUpdate,
-        camera_follow_player.in_set(AppSystems::Respond),
+        camera_follow_player.in_set(GameUpdateSystems::Respond),
     );
 }
 

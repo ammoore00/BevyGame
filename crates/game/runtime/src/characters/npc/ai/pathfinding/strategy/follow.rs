@@ -8,10 +8,9 @@ use crate::characters::npc::ai::pathfinding::strategy::{
 };
 use crate::characters::npc::ai::pathfinding::target::TargetGoal;
 use crate::characters::npc::ai::pathfinding::{PathfinderData, PathfinderSystems};
-use crate::level::LEVEL_LOADED;
 use bevy::ecs::system::entity_command::remove;
 use bevy::prelude::*;
-use common::{WorldCoords, WorldPosition};
+use common::{LevelLoaded, WorldCoords, WorldPosition};
 use physics::Collider;
 use std::time::Duration;
 use getset::CopyGetters;
@@ -31,7 +30,7 @@ pub(super) fn plugin(app: &mut App) {
     app.add_observer(on_lost_target);
 
     app.add_observer(on_following_added);
-    app.add_observer(on_following_removed.run_if(in_state(LEVEL_LOADED)));
+    app.add_observer(on_following_removed.run_if(in_state(LevelLoaded(true))));
 }
 
 #[derive(SceneComponent, Default, Debug, Clone, Copy, Hash, PartialEq, Eq, Reflect)]

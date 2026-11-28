@@ -1,5 +1,6 @@
 use assets::resource::{
-    AnimationResource, ParticleDefinition, ParticleDuration, ParticleImage, ParticleResource, ParticleSpriteResource,
+    AnimationResource, ParticleDefinition, ParticleDuration, ParticleImage, ParticleResource,
+    ParticleSpriteResource,
 };
 use bevy::prelude::*;
 use common::{GameplaySystems, PausableSystems, WorldCoords, WorldPosition};
@@ -9,12 +10,7 @@ use render_api::animation::{AnimationSettings, PlayAnimation};
 use std::time::Duration;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(
-        Update,
-        update_particles
-            .in_set(GameplaySystems)
-            .in_set(PausableSystems),
-    );
+    app.add_systems(Update, update_particles.in_set(PausableSystems));
 
     app.add_observer(on_particle_spawn_event);
 }

@@ -2,9 +2,8 @@
 #![feature(min_adt_const_params)]
 
 use bevy::prelude::*;
-use common::{AppSystems, GameInputSystems, GameplaySystems, PausableSystems};
+use common::GameInputSystems;
 use input::{InputReader, LastInputMode};
-use runtime::LevelLoadedSystems;
 
 mod action;
 mod aim;
@@ -23,15 +22,7 @@ impl Plugin for ControlsPlugin {
             action::plugin,
         ));
 
-        app.configure_sets(
-            Update,
-            PlayerControlSystems
-                .in_set(GameplaySystems)
-                .in_set(PausableSystems)
-                .in_set(LevelLoadedSystems)
-                .in_set(GameInputSystems)
-                .in_set(AppSystems::RecordInput),
-        );
+        app.configure_sets(Update, PlayerControlSystems.in_set(GameInputSystems));
     }
 }
 

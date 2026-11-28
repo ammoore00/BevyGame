@@ -3,7 +3,7 @@
 use crate::screens::Screen;
 use assets::resource::UiSpriteResource;
 use bevy::{input::common_conditions::input_just_pressed, prelude::*};
-use common::AppSystems;
+use common::GameUpdateSystems;
 use data::prelude::loc;
 
 pub(super) fn plugin(app: &mut App) {
@@ -15,9 +15,10 @@ pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
         (
-            tick_fade_in_out.in_set(AppSystems::TickTimers),
-            apply_fade_in_out.in_set(AppSystems::Update),
+            tick_fade_in_out,
+            apply_fade_in_out,
         )
+            .chain()
             .run_if(in_state(Screen::Splash)),
     );
 
@@ -27,9 +28,10 @@ pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
         (
-            tick_splash_timer.in_set(AppSystems::TickTimers),
-            check_splash_timer.in_set(AppSystems::Update),
+            tick_splash_timer,
+            check_splash_timer,
         )
+            .chain()
             .run_if(in_state(Screen::Splash)),
     );
 

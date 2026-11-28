@@ -1,24 +1,31 @@
 use bevy::prelude::*;
-use common::{AppSystems, GameplaySystems, PausableSystems};
+use common::{GameUpdateSystems, GameplaySystems, LevelLoadedSystems, PausableSystems};
 
 pub(crate) fn plugin(app: &mut App) {
+    let physics_update_systems = (
+        (
+            PhysicsPipeline::DetectCollisions,
+            PhysicsPipeline::ApplyIntent,
+            PhysicsPipeline::ReactToForces,
+        )
+            .chain(),
+        DetectorCollisionResponse.after(PhysicsPipeline::DetectCollisions),
+    )
+        .in_set(GameUpdateSystems::Update);
+
+    let physics_response_systems = (
+        PhysicsPipeline::RespondToCollisions,
+        PhysicsPipeline::UpdatePositions,
+    )
+        .chain()
+        .in_set(GameUpdateSystems::Respond);
+
     app.configure_sets(
         FixedUpdate,
-        (
-            (
-                PhysicsPipeline::DetectCollisions,
-                PhysicsPipeline::ApplyIntent,
-                PhysicsPipeline::ReactToForces,
-                PhysicsPipeline::RespondToCollisions,
-                PhysicsPipeline::UpdatePositions,
-            )
-                .chain(),
-            (PhysicsPipeline::DetectCollisions, DetectorCollisionResponse).chain(),
-        )
+        (physics_update_systems, physics_response_systems)
             .run_if(in_state(PhysicsLoaded(true)))
-            .in_set(GameplaySystems)
             .in_set(PausableSystems)
-            .in_set(AppSystems::Update),
+            .in_set(LevelLoadedSystems),
     );
 
     app.init_state::<PhysicsLoaded>();
@@ -46,7 +53,7 @@ struct PhysicsLoaded(bool);
 
 fn on_level_loaded(
     event: On<PhysicsLevelLoadedEvent>,
-    mut state: ResMut<NextState<PhysicsLoaded>>
+    mut state: ResMut<NextState<PhysicsLoaded>>,
 ) {
     state.set(PhysicsLoaded(event.0));
 }

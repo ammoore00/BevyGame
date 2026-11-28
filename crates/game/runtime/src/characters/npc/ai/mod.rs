@@ -1,9 +1,8 @@
-use crate::LevelLoadedSystems;
+use crate::characters::npc::ai::movement::AiMovementIntent;
 use crate::characters::npc::ai::pathfinding::pathfinder_scene;
 use crate::characters::npc::ai::state::state_scene;
 use bevy::prelude::*;
-use common::{AppSystems, Facing, GameplaySystems, PausableSystems, WorldCoords};
-use crate::characters::npc::ai::movement::AiMovementIntent;
+use common::{GameUpdateSystems, Facing, LevelLoadedSystems, PausableSystems, WorldCoords};
 
 mod movement;
 // TODO: Remove this pub
@@ -16,17 +15,16 @@ pub(super) fn plugin(app: &mut App) {
     app.configure_sets(
         Update,
         (
-            AiSystems::PreUpdate,
-            AiSystems::Sense,
-            AiSystems::Calculate,
-            AiSystems::Execute,
-            AiSystems::Cleanup,
+            AiSystems::PreUpdate.in_set(GameUpdateSystems::PreUpdate),
+            (AiSystems::Sense, AiSystems::Calculate)
+                .chain()
+                .in_set(GameUpdateSystems::Update),
+            (AiSystems::Execute, AiSystems::Cleanup)
+                .chain()
+                .in_set(GameUpdateSystems::Respond),
         )
-            .chain()
-            .in_set(GameplaySystems)
             .in_set(PausableSystems)
-            .in_set(LevelLoadedSystems)
-            .in_set(AppSystems::Update),
+            .in_set(LevelLoadedSystems),
     );
 }
 

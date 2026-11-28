@@ -3,13 +3,18 @@ use assets::codec::{
     DamageKind, DamageModifierCodec, DamageModifierKind, DamageModifierList, HealthEventKind,
 };
 use bevy::prelude::*;
-use common::AppSystems;
+use common::{GameUpdateSystems, PausableSystems};
 use std::collections::HashMap;
 use std::time::Duration;
 use strum::IntoEnumIterator;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Update, update_iframes.in_set(AppSystems::TickTimers));
+    app.add_systems(
+        Update,
+        update_iframes
+            .in_set(PausableSystems)
+            .in_set(GameUpdateSystems::TickTimers),
+    );
 
     app.add_observer(on_health_event);
     app.add_observer(on_add_iframes);

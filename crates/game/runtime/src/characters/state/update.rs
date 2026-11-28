@@ -3,10 +3,10 @@ use crate::characters::Character;
 use crate::characters::state::tracking::{ActionStateTracker, TrySetStateEvent};
 use assets::action_states::{Idle, ReflectTimedActionState};
 use bevy::prelude::*;
-use common::AppSystems;
+use common::GameUpdateSystems;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Update, (update_timed_state,).in_set(AppSystems::Update));
+    app.add_systems(Update, (update_timed_state,).in_set(GameUpdateSystems::Update));
 }
 
 fn update_timed_state(

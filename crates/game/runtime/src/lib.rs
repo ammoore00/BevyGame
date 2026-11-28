@@ -41,7 +41,7 @@ pub mod prelude {
     };
 }
 
-pub use crate::level::{LevelLoadedSystems, ResetLevelEvent, SpawnLevelEvent};
+pub use crate::level::{ResetLevelEvent, SpawnLevelEvent};
 
 pub struct RuntimePlugin;
 impl Plugin for RuntimePlugin {

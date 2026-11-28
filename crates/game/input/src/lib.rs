@@ -1,7 +1,7 @@
 use crate::gamepad::{GamepadRes, GamepadStick, get_stick_with_deadzone};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use common::AppSystems;
+use common::GameUpdateSystems;
 use getset::{Getters, MutGetters};
 
 pub mod gamepad;
@@ -13,7 +13,7 @@ impl Plugin for InputPlugin {
         app.add_plugins((gamepad::plugin,));
 
         app.init_resource::<LastInputMode>();
-        app.add_systems(Update, set_last_input_mode.in_set(AppSystems::RecordInput));
+        app.add_systems(Update, set_last_input_mode.in_set(GameUpdateSystems::RecordInput));
     }
 }
 

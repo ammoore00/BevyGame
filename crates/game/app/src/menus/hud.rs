@@ -1,7 +1,7 @@
 use crate::asset_tracking::LoadResource;
 use crate::screens::Screen;
 use bevy::prelude::*;
-use common::{AppSystems, GameplaySystems, marker};
+use common::{GameUpdateSystems, GameplaySystems, marker};
 use runtime::prelude::{Health, Player, Stamina};
 
 pub(super) fn plugin(app: &mut App) {
@@ -12,7 +12,7 @@ pub(super) fn plugin(app: &mut App) {
         Update,
         (update_health_bar, update_stamina_bar)
             .in_set(GameplaySystems)
-            .in_set(AppSystems::Respond),
+            .in_set(GameUpdateSystems::Respond),
     );
 }
 

@@ -1,10 +1,12 @@
 use crate::characters::state::{ActionStateTracker};
 use bevy::prelude::*;
-use common::{AppSystems, Facing};
+use common::{GameUpdateSystems, Facing, PausableSystems};
 use physics::MovementController;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Update, update_facing_from_movement.in_set(AppSystems::Respond));
+    app.add_systems(Update, update_facing_from_movement
+        .in_set(PausableSystems)
+        .in_set(GameUpdateSystems::Respond));
 }
 
 fn update_facing_from_movement(query: Query<(&ActionStateTracker, &MovementController, &mut Facing)>) {

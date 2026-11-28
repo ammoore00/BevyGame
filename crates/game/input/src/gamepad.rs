@@ -1,11 +1,11 @@
 use bevy::input::gamepad::{GamepadConnection, GamepadEvent};
 use bevy::prelude::*;
-use common::AppSystems;
+use common::GameUpdateSystems;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (gamepad_connections.in_set(AppSystems::RecordInput),),
+        (gamepad_connections.in_set(GameUpdateSystems::RecordInput),),
     );
 }
 

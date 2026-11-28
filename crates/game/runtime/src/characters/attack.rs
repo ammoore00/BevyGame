@@ -8,7 +8,7 @@ use assets::resource::characters::{
 };
 use bevy::prelude::*;
 use common::{
-    AppSystems, Facing, GameplaySystems, PausableSystems, WorldPosition, offset_position_to_facing,
+    GameUpdateSystems, Facing, GameplaySystems, PausableSystems, WorldPosition, offset_position_to_facing,
 };
 use data::loc::ResourceLocation;
 use getset::{CopyGetters, Getters};
@@ -25,9 +25,8 @@ pub(super) fn plugin(app: &mut App) {
         FixedUpdate,
         (
             update_attack_key_frames
-                .in_set(AppSystems::TickTimers)
-                .in_set(GameplaySystems)
-                .in_set(PausableSystems),
+                .in_set(PausableSystems)
+                .in_set(GameUpdateSystems::TickTimers),
             process_attack_hits.in_set(DetectorCollisionResponse),
         ),
     );

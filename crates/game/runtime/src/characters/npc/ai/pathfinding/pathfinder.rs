@@ -3,13 +3,12 @@ use crate::characters::npc::ai::pathfinding::{
     PathfinderData, PathfinderDataItem, PathfinderSystems,
 };
 use crate::prelude::TileNavMap;
-use crate::level::LEVEL_LOADED;
 use crate::level::grid::nav::{NavEdge, NavEdgeKey, NavEdgeKind};
 use bevy::asset::uuid::Uuid;
 use bevy::ecs::query::QueryEntityError;
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use common::{TileCoords, WorldCoords};
+use common::{LevelLoaded, TileCoords, WorldCoords};
 use getset::{CopyGetters, Getters};
 use physics::Collider;
 use std::cmp::Ordering;
@@ -30,7 +29,7 @@ pub(super) fn plugin(app: &mut App) {
         ),
     );
 
-    app.add_observer(on_cancel_pathing.run_if(in_state(LEVEL_LOADED)));
+    app.add_observer(on_cancel_pathing.run_if(in_state(LevelLoaded(true))));
 }
 
 pub const DEFAULT_TARGET_REACHED_THRESHOLD: f32 = 0.2;

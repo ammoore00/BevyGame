@@ -1,14 +1,13 @@
 use bevy::prelude::*;
-use common::{AppSystems, GameplaySystems, PausableSystems};
+use common::{GameUpdateSystems, GameplaySystems, PausableSystems};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
         (
-            update_stamina_timer.in_set(AppSystems::TickTimers),
-            update_stamina.in_set(AppSystems::Update),
+            update_stamina_timer.in_set(GameUpdateSystems::TickTimers),
+            update_stamina.in_set(GameUpdateSystems::Update),
         )
-            .in_set(GameplaySystems)
             .in_set(PausableSystems),
     )
     .add_observer(on_stamina_event);

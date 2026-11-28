@@ -5,7 +5,7 @@ use assets::resource::AnimationResource;
 use assets::resource::characters::CharacterAnimationSet;
 use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
-use common::{AppSystems, Facing, GameplaySystems, PausableSystems};
+use common::{GameUpdateSystems, Facing, GameplaySystems, PausableSystems};
 use data::prelude::*;
 use render_api::animation::{AnimationSettings, PlayAnimation};
 
@@ -13,8 +13,7 @@ pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
         update_animation_state
-            .in_set(AppSystems::Respond)
-            .in_set(GameplaySystems)
+            .in_set(GameUpdateSystems::Respond)
             .in_set(PausableSystems),
     );
 }

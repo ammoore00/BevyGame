@@ -10,7 +10,7 @@ use crate::level::map::{NavBakeError, map_scene};
 use assets::resource::level::{Palette, Palettes};
 use bevy::ecs::query::QuerySingleError;
 use bevy::prelude::*;
-use common::{GameState, marker};
+use common::{marker, GameState, LevelLoaded};
 use physics::PhysicsLevelLoadedEvent;
 
 pub(super) fn plugin(app: &mut App) {
@@ -27,22 +27,13 @@ pub(super) fn plugin(app: &mut App) {
     app.add_observer(on_reset_level);
     app.add_observer(on_level_error);
 
-    app.configure_sets(
-        Update,
-        LevelLoadedSystems.run_if(in_state(LevelSpawnState::Finished)),
-    );
-
-    app.configure_sets(
-        FixedUpdate,
-        LevelLoadedSystems.run_if(in_state(LevelSpawnState::Finished)),
-    );
+    app.add_systems(OnEnter(LevelSpawnState::Finished), set_level_loaded::<true>);
+    app.add_systems(OnExit(LevelSpawnState::Finished), set_level_loaded::<false>);
 }
 
-pub const LEVEL_LOADED: LevelSpawnState = LevelSpawnState::Finished;
-
-/// Systems that should run only after the level has been loaded
-#[derive(SystemSet, Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct LevelLoadedSystems;
+fn set_level_loaded<const LOADED: bool>(mut loaded_state: ResMut<NextState<LevelLoaded>>) {
+    loaded_state.set(LevelLoaded(LOADED));
+}
 
 marker!(Level);
 
