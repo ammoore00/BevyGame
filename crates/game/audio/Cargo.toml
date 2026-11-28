@@ -8,6 +8,7 @@ assets = {workspace = true }
 data = {workspace = true }
 
 bevy = { workspace = true }
+enum-map = { workspace = true }
 
 [lints]
 workspace = true
