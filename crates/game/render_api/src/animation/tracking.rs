@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use data::prelude::{ResourceLocation, SystemRegistry};
 use getset::{CopyGetters, Getters};
 use std::fmt::{Display, Formatter};
+use common::Pause;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(Update, update_tracking.in_set(AnimationSystems::Tracking));
@@ -141,14 +142,19 @@ fn update_tracking(
     tracker_query: Query<(Entity, &mut AnimationTracker)>,
     registry: SystemRegistry<AnimationResource>,
     time: Res<Time>,
+    pause: Res<State<Pause>>,
     mut commands: Commands,
 ) {
     for (entity, mut tracker) in tracker_query {
+        if matches!(pause.get(), Pause::Paused) && tracker.settings.pause_on_game_pause {
+            continue;
+        }
+        
         tracker.frame_timer.tick(time.delta());
 
         if tracker.frame_timer.just_finished() {
             let animation = tracker.animation(&registry);
-
+            
             // Increment the frame counter, looping to the beginning as needed
             tracker.frame_counter += 1;
             if tracker.frame_counter >= animation.frame_data().num_frames() {

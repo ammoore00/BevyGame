@@ -13,7 +13,6 @@ pub(super) fn plugin(app: &mut App) {
 
     app.configure_sets(
         Update,
-        // TODO: Support for pausing (should not be handled through system sets as there are animations like UI that should play while paused)
         (AnimationSystems::Tracking, AnimationSystems::Sprite).chain(),
     );
 }
