@@ -121,10 +121,12 @@ fn start_credits_music(mut commands: Commands) {
         })
         .id();
 
-    commands.trigger(PlayAudio::new_with_settings(
-        music,
-        "music/monkeys_spinning_monkeys".parse().unwrap(),
-        AudioChannel::Music,
-        PlaybackSettings::LOOP,
-    ))
+    commands.trigger(
+        PlayAudio::new(
+            music,
+            "music/monkeys_spinning_monkeys".parse().unwrap(),
+            AudioChannel::Music,
+        )
+        .with_playback_settings(PlaybackSettings::LOOP),
+    )
 }

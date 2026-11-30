@@ -12,8 +12,8 @@ This project uses open-source third-party Rust crates.
 
 - **Button Click / Hover Sound Effects**
     - Files:
-      - `assets/base/audio/sound_effects/button_click.ogg`
-      - `assets/base/audio/sound_effects/button_hover.ogg`
+      - `assets/base/audio/sfx`
+      - `assets/base/audio/sfx`
     - Author: Jaszunio15
     - License: CC0 1.0 (Public Domain)
 

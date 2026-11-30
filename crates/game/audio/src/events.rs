@@ -17,7 +17,9 @@ pub struct PlayAudio {
     audio: ResourceLocation<AudioResource>,
     channel: AudioChannel,
     #[getset(set_with = "pub")]
-    settings: PlaybackSettings,
+    playback_settings: PlaybackSettings,
+    #[getset(set_with = "pub")]
+    extra_settings: AudioSettingsExt,
 }
 impl PlayAudio {
     pub fn new(
@@ -29,23 +31,17 @@ impl PlayAudio {
             entity,
             audio,
             channel,
-            settings: Default::default(),
+            playback_settings: Default::default(),
+            extra_settings: Default::default(),
         }
     }
+}
 
-    pub fn new_with_settings(
-        entity: Entity,
-        audio: ResourceLocation<AudioResource>,
-        channel: AudioChannel,
-        settings: PlaybackSettings,
-    ) -> Self {
-        Self {
-            entity,
-            audio,
-            channel,
-            settings,
-        }
-    }
+#[derive(Component, Default, Debug, Clone, Copy)]
+pub struct AudioSettingsExt {
+    /// Override the pause setting for this audio channel
+    /// `None` means use the default pause setting for the channel
+    pub pause_setting_override: Option<bool>,
 }
 
 fn on_play_audio(
@@ -60,16 +56,17 @@ fn on_play_audio(
 
     // Sync playback volume to the current channel volume
     // Bevy GlobalVolume resource handles master volume
-    let settings = PlaybackSettings {
-        volume: event.settings.volume * Volume::Linear(levels.get(event.channel)),
-        ..event.settings
+    let playback_settings = PlaybackSettings {
+        volume: event.playback_settings.volume * Volume::Linear(levels.get(event.channel)),
+        ..event.playback_settings
     };
 
     let audio_entity = commands
         .spawn((
             AudioPlayer::new(audio_handle),
             AudioResourceMarker::new(event.audio.clone()),
-            settings,
+            playback_settings,
+            event.extra_settings,
             event.channel,
         ))
         .id();

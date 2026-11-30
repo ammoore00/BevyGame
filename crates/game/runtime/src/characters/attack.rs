@@ -349,6 +349,19 @@ fn process_attack_hits(
                 collision_message.colliding_entity,
                 *key_frame.health_event(),
             ));
+            
+            commands.trigger(AttackHit {
+                entity: collision_message.colliding_entity,
+                attacker: owner.0,
+                attack: current_attack.loc.clone(),
+            });
         }
     }
+}
+
+#[derive(EntityEvent, Debug, Clone)]
+pub struct AttackHit {
+    pub entity: Entity,
+    pub attacker: Entity,
+    pub attack: ResourceLocation<AttackResource>,
 }

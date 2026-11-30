@@ -58,7 +58,7 @@ pub fn generate_test_npc() -> Result<(), WriteError> {
     );
 
     let basic_attack_particle = particle_set(
-        "characters/player/basic_attack",
+        "characters/test/basic_attack",
         ParticleSettingsCodec {
             render_over: true,
             duration: ParticleDurationCodec::SyncToAnimation,

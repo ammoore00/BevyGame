@@ -13,6 +13,7 @@ use data::prelude::*;
 use std::f32::consts::PI;
 
 mod input;
+mod damage;
 
 pub use input::{
     AimInputEvent, AttackInput, AttackInputConfirmed, DodgeInput, DodgeInputConfirmed, JumpInput,
@@ -21,7 +22,7 @@ pub use input::{
 use physics::{ApplyForce, Force, RemoveForce};
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_plugins(input::plugin);
+    app.add_plugins((damage::plugin, input::plugin));
 
     app.add_systems(FixedUpdate, apply_dodge_movement);
 }

@@ -1,3 +1,4 @@
+use crate::events::AudioSettingsExt;
 use crate::levels::AudioChannel;
 use assets::resource::AudioResource;
 use bevy::ecs::component::Mutable;
@@ -30,15 +31,23 @@ pub struct AudioResourceMarker {
     audio: ResourceLocation<AudioResource>,
 }
 
-fn update_pause_state<T, const PAUSE: bool>(query: Query<(&mut T, &AudioChannel)>)
-where
+fn update_pause_state<T, const PAUSE: bool>(
+    query: Query<(&mut T, &AudioChannel, &AudioSettingsExt)>,
+) where
     T: AudioSinkPlayback + Component<Mutability = Mutable>,
 {
-    for (audio_sink, channel) in query {
-        if !channel.should_pause() {
+    for (audio_sink, channel, settings_ext) in query {
+        // If there is an override, use that
+        // Otherwise, fall back to the channel default
+        let should_pause = settings_ext
+            .pause_setting_override
+            .unwrap_or_else(|| channel.should_pause());
+        
+        if !should_pause {
             continue;
         }
-
+        
+        // Pause or unpause the audio, as appropriate
         if PAUSE {
             audio_sink.pause();
         } else {
