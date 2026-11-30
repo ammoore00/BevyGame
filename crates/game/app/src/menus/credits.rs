@@ -1,9 +1,8 @@
 //! The credits menu.
 
-use crate::{audio::music, menus::Menu};
-use assets::resource::AudioResource;
+use crate::menus::Menu;
+use audio::prelude::*;
 use bevy::{input::common_conditions::input_just_pressed, prelude::*};
-use data::prelude::loc;
 use input::gamepad::gamepad_just_pressed;
 use widgets::{button, text};
 
@@ -115,9 +114,17 @@ fn go_back(mut next_menu: ResMut<NextState<Menu>>) {
 }
 
 fn start_credits_music(mut commands: Commands) {
-    commands.spawn_scene(bsn! {
-        Name::new("Credits Music")
-        DespawnOnExit<Menu>(Menu::Credits)
-        @music(loc::<AudioResource>("music/monkeys_spinning_monkeys").unwrap())
-    });
+    let music = commands
+        .spawn_scene(bsn! {
+            Name::new("Credits Music")
+            DespawnOnExit<Menu>(Menu::Credits)
+        })
+        .id();
+
+    commands.trigger(PlayAudio::new_with_settings(
+        music,
+        "music/monkeys_spinning_monkeys".parse().unwrap(),
+        AudioChannel::Music,
+        PlaybackSettings::LOOP,
+    ))
 }

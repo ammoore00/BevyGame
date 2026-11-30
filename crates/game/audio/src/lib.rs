@@ -1,12 +1,19 @@
-mod levels;
+pub mod events;
+pub mod levels;
+pub mod playback;
 
 use bevy::prelude::*;
 
-pub use levels::{AudioCategory, AudioLevel, AudioLevels};
+pub mod prelude {
+    pub use crate::{
+        events::PlayAudio,
+        levels::{AudioChannel, AudioLevels},
+    };
+}
 
 pub struct AudioPlugin;
 impl Plugin for AudioPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(levels::plugin);
+        app.add_plugins((events::plugin, levels::plugin, playback::plugin));
     }
 }

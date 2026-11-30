@@ -476,8 +476,13 @@ version = "0.1.0"
 dependencies = [
  "assets",
  "bevy",
+ "common",
  "data",
+ "derive-new",
  "enum-map",
+ "getset",
+ "strum",
+ "strum_macros",
 ]
 
 [[package]]

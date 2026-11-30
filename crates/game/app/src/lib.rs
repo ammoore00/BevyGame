@@ -18,7 +18,6 @@ use settings::GameSettingsPlugin;
 use widgets::WidgetsPlugin;
 
 mod asset_tracking;
-mod audio;
 #[cfg(feature = "dev")]
 mod dev_tools;
 mod menus;
@@ -63,7 +62,6 @@ impl Plugin for AppPlugin {
             RuntimePlugin,
             WidgetsPlugin,
             asset_tracking::plugin,
-            audio::plugin,
             menus::plugin,
             screens::plugin,
         ));
