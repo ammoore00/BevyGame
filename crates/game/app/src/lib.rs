@@ -12,7 +12,7 @@ use ::audio::AudioPlugin;
 use controls::ControlsPlugin;
 use debug::DebugPlugin;
 use input::InputPlugin;
-use render::RenderPlugin;
+use postprocess::PostprocessPlugin;
 use runtime::RuntimePlugin;
 use settings::GameSettingsPlugin;
 use widgets::WidgetsPlugin;
@@ -58,7 +58,7 @@ impl Plugin for AppPlugin {
             ControlsPlugin,
             GameSettingsPlugin,
             InputPlugin,
-            RenderPlugin,
+            PostprocessPlugin,
             RuntimePlugin,
             WidgetsPlugin,
             asset_tracking::plugin,

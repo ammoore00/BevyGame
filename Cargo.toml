@@ -17,9 +17,9 @@ members = [
     "crates/game/debug",
     "crates/game/input",
     "crates/game/physics",
-    "crates/game/render",
+    "crates/game/postprocess",
     "crates/game/runtime",
-    "crates/game/render_api",
+    "crates/game/render",
     "crates/game/settings",
     "crates/game/widgets",
     "crates/macros/debug_option_derive",
@@ -85,8 +85,8 @@ debug = { path = "crates/game/debug" }
 input = { path = "crates/game/input" }
 physics = { path = "crates/game/physics" }
 settings = { path = "crates/game/settings" }
+postprocess = { path = "crates/game/postprocess" }
 render = { path = "crates/game/render" }
-render_api = { path = "crates/game/render_api" }
 runtime = { path = "crates/game/runtime" }
 widgets = { path = "crates/game/widgets" }
 

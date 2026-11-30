@@ -58,7 +58,7 @@ pub fn get_state(
 
 pub struct StateProperties {
     pub state: Box<dyn ActionState>,
-    pub is_movement: bool,
+    pub _is_movement: bool,
 }
 
 pub fn get_state_properties(
@@ -86,7 +86,7 @@ pub fn get_state_properties(
 
         Some(StateProperties {
             state: state.box_clone(),
-            is_movement,
+            _is_movement: is_movement,
         })
     } else {
         None

@@ -1,6 +1,5 @@
 use crate::codec::{AnimationCodec, DistinctCodec, FixedIntervalCodec, FrameDataCodec};
 use crate::loader::{LoaderJobManager, RonAssetLoader};
-use crate::resource::characters::{CharacterSpriteRegistry, CharacterSpriteResource};
 use bevy::prelude::*;
 use data::prelude::*;
 use data::resource::{ResolvableData, ResourceVisitError, resource_kind};

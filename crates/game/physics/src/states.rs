@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use common::{GameUpdateSystems, GameplaySystems, LevelLoadedSystems, PausableSystems};
+use common::{GameUpdateSystems, LevelLoadedSystems, PausableSystems};
 
 pub(crate) fn plugin(app: &mut App) {
     let physics_update_systems = (

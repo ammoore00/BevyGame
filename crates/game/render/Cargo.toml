@@ -7,8 +7,6 @@ edition = "2024"
 assets = { workspace = true }
 common = { workspace = true }
 data = { workspace = true }
-render_api = { workspace = true }
-runtime = { workspace = true }
 
 bevy = { workspace = true }
 derive-new = { workspace = true }

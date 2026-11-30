@@ -3,12 +3,10 @@ use crate::codec::{
     CharacterVisualsCodec,
 };
 use crate::resource::characters::AttackResource;
-use crate::resource::{AnimationData, AnimationResource, ParticleResource};
-use bevy::asset::Handle;
+use crate::resource::{AnimationResource, ParticleResource};
 use bevy::prelude::TypePath;
 use common::Facing;
 use data::loc::ResourceLocation;
-use data::prelude::SystemRegistry;
 use enum_map::EnumMap;
 use getset::Getters;
 use std::any::TypeId;

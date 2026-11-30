@@ -6,7 +6,7 @@ use crate::resource::characters::visuals::CharacterVisualsDefinition;
 use crate::resource::characters::{AiResource, AttackSetResource};
 use bevy::prelude::*;
 use data::loc::ResourceLocation;
-use data::prelude::{ResourceFileType, ResourceKind, SystemRegistry};
+use data::prelude::{ResourceFileType, ResourceKind};
 use data::resource::{ResolvableData, ResourceVisitError, resource_kind};
 use getset::Getters;
 

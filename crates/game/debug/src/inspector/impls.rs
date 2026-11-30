@@ -4,7 +4,7 @@ use assets::action_states::{ReflectActionState, ReflectTimedActionState};
 use bevy::ecs::world::DeferredWorld;
 use bevy::prelude::*;
 use controls::InputBuffer;
-use render_api::animation::AnimationTracker;
+use render::animation::AnimationTracker;
 use runtime::prelude::{AiState, GoalList, GoalState, Health, Npc, Player, ReflectPathfindStrategy, SensedTargets};
 
 pub(super) fn plugin(app: &mut App) {

@@ -3,7 +3,6 @@
 use crate::screens::Screen;
 use assets::resource::UiSpriteResource;
 use bevy::{input::common_conditions::input_just_pressed, prelude::*};
-use common::GameUpdateSystems;
 use data::prelude::loc;
 
 pub(super) fn plugin(app: &mut App) {

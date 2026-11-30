@@ -1,12 +1,10 @@
-mod camera;
+pub mod animation;
 
-use bevy::prelude::*;
-use render_api::RenderBackendPlugin;
+pub use bevy::prelude::*;
 
-pub struct RenderPlugin;
-impl Plugin for RenderPlugin {
+pub struct RenderBackendPlugin;
+impl Plugin for RenderBackendPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(RenderBackendPlugin);
-        app.add_plugins(camera::plugin);
+        app.add_plugins(animation::plugin);
     }
 }

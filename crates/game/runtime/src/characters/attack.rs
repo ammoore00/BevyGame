@@ -8,7 +8,7 @@ use assets::resource::characters::{
 };
 use bevy::prelude::*;
 use common::{
-    GameUpdateSystems, Facing, GameplaySystems, PausableSystems, WorldPosition, offset_position_to_facing,
+    GameUpdateSystems, Facing, PausableSystems, WorldPosition, offset_position_to_facing,
 };
 use data::loc::ResourceLocation;
 use getset::{CopyGetters, Getters};

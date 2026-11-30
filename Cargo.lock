@@ -267,7 +267,7 @@ dependencies = [
  "getrandom 0.4.3",
  "getset",
  "input",
- "render",
+ "postprocess",
  "ron",
  "runtime",
  "serde",
@@ -2613,7 +2613,7 @@ dependencies = [
  "controls",
  "getset",
  "physics",
- "render_api",
+ "render",
  "runtime",
  "strum_macros",
  "thiserror 2.0.18",
@@ -4994,6 +4994,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "postprocess"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "common",
+ "render",
+ "runtime",
+]
+
+[[package]]
 name = "potential_utf"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5278,21 +5288,6 @@ dependencies = [
  "data",
  "derive-new",
  "getset",
- "render_api",
- "runtime",
- "thiserror 2.0.18",
-]
-
-[[package]]
-name = "render_api"
-version = "0.1.0"
-dependencies = [
- "assets",
- "bevy",
- "common",
- "data",
- "derive-new",
- "getset",
  "thiserror 2.0.18",
 ]
 
@@ -5360,7 +5355,7 @@ dependencies = [
  "getset",
  "physics",
  "rand 0.10.2",
- "render_api",
+ "render",
  "strum",
  "strum_macros",
  "thiserror 2.0.18",

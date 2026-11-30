@@ -3,10 +3,10 @@ use assets::resource::{
     ParticleSpriteResource,
 };
 use bevy::prelude::*;
-use common::{GameplaySystems, PausableSystems, WorldCoords, WorldPosition};
+use common::{PausableSystems, WorldCoords, WorldPosition};
 use data::prelude::{ResourceLocation, SystemRegistry};
 use rand::{RngExt, rng};
-use render_api::animation::{AnimationSettings, PlayAnimation};
+use render::animation::{AnimationSettings, PlayAnimation};
 use std::time::Duration;
 
 pub(super) fn plugin(app: &mut App) {
@@ -99,7 +99,7 @@ pub struct SpawnParticle {
 
 #[derive(Debug, Clone, Copy)]
 pub enum ParticleCoords {
-    Absolute(WorldCoords),
+    _Absolute(WorldCoords),
     Relative {
         parent: Entity,
         // TODO Figure out how to make relative coordinates actually work
@@ -122,7 +122,7 @@ fn on_particle_spawn_event(
     let entity = commands.spawn(particle_component).id();
 
     match event.coords {
-        ParticleCoords::Absolute(coords) => {
+        ParticleCoords::_Absolute(coords) => {
             commands.entity(entity).insert(WorldPosition(coords));
         }
         ParticleCoords::Relative { parent } => {

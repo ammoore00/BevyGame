@@ -19,7 +19,7 @@ use crate::components::{CollisionContact, KinematicData, PhysicsData};
 use crate::forces::{AppliedForces, Force, TargetAxes, TargetVelocity};
 use crate::states::PhysicsPipeline;
 use bevy::prelude::*;
-use common::{Facing, WorldCoords, WorldPosition, marker};
+use common::{WorldCoords, WorldPosition, marker};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(

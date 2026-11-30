@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 #[derive(Component, Debug, Clone)]
 pub struct CharacterAnimationTracker {
-    pub default_animation: CharacterAnimationSet,
+    pub _default_animation: CharacterAnimationSet,
     pub current_animation: CharacterAnimationSet,
     pub last_facing: Option<Facing>,
 }
@@ -17,7 +17,7 @@ impl CharacterAnimationTracker {
     pub fn new(default: CharacterAnimationSet) -> Self {
         Self {
             current_animation: default.clone(),
-            default_animation: default,
+            _default_animation: default,
             last_facing: None,
         }
     }

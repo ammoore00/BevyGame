@@ -1,13 +1,11 @@
 use crate::characters::animation::{CharacterVisuals, CharacterAnimationTracker};
 use crate::characters::attack::CurrentAttack;
 use crate::characters::state::ActionStateTracker;
-use assets::resource::AnimationResource;
 use assets::resource::characters::CharacterAnimationSet;
 use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
-use common::{GameUpdateSystems, Facing, GameplaySystems, PausableSystems};
-use data::prelude::*;
-use render_api::animation::{AnimationSettings, PlayAnimation};
+use common::{GameUpdateSystems, Facing, PausableSystems};
+use render::animation::{AnimationSettings, PlayAnimation};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(

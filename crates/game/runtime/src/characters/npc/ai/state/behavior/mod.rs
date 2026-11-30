@@ -68,7 +68,7 @@ const MAX_IDLE_TIME: Duration = Duration::from_millis(5000);
 const IDLE_BACK_HOME_DIST: f32 = 1.0;
 
 fn set_ai_state(
-    mut npc_query: Query<AiComponents>,
+    npc_query: Query<AiComponents>,
     player_query: Single<(Entity, &WorldPosition), With<Player>>,
     target_query: Query<&WorldPosition>,
     mut commands: Commands,
