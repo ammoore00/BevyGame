@@ -1,14 +1,17 @@
 use bevy::prelude::*;
-use common::{GameUpdateSystems, MainCamera};
+use common::{GameUpdateSystems, MainCamera, marker};
+use render::ScreenShake;
 use runtime::prelude::Player;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Startup, camera.spawn());
-    
+    app.add_systems(Startup, (camera.spawn(), camera_target.spawn()));
+
     app.add_systems(
         FixedUpdate,
-        camera_follow_player.in_set(GameUpdateSystems::Respond),
+        (update_camera_target, camera_follow_target).in_set(GameUpdateSystems::Respond),
     );
+
+    app.add_observer(on_screen_shake);
 }
 
 fn camera() -> impl Scene {
@@ -24,10 +27,30 @@ fn camera() -> impl Scene {
     }
 }
 
-/// Update the camera position to match the player position
-fn camera_follow_player(
-    player_transform: Single<&mut Transform, (With<Player>, Without<Camera2d>)>,
+fn camera_target() -> impl Scene {
+    bsn! {
+        #CameraTarget
+        CameraTarget
+        Transform
+    }
+}
+
+marker!(CameraTarget);
+
+/// Update the camera target to follow the player
+fn update_camera_target(
+    player_transform: Single<&mut Transform, (With<Player>, Without<CameraTarget>)>,
+    mut camera_target: Single<&mut Transform, With<CameraTarget>>,
+) {
+    camera_target.translation = player_transform.translation * Vec3::new(1.0, 1.0, 0.0);
+}
+
+/// Update the camera position to match the camera target position
+fn camera_follow_target(
+    camera_target: Single<&mut Transform, (With<CameraTarget>, Without<Camera2d>)>,
     mut camera: Single<&mut Transform, With<Camera2d>>,
 ) {
-    camera.translation = player_transform.translation * Vec3::new(1.0, 1.0, 0.0);
+    camera.translation = camera_target.translation;
 }
+
+fn on_screen_shake(_event: On<ScreenShake>) {}
