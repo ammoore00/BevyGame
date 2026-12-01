@@ -64,6 +64,21 @@ fn camera_follow_target(
     camera.translation = camera_target.translation;
 }
 
+/// Apply any current screen shake effects to the camera
+fn apply_screen_shake(
+    mut manager: Single<&mut ScreenShakeManager>,
+    mut camera: Single<&mut Transform, With<Camera2d>>,
+    time: Res<Time>,
+) {
+    const OFFSET_MULTIPLIER: f32 = 50.0;
+
+    manager.tick(&time);
+    let offset = manager.get_final_offset(&time);
+
+    camera.translation.x += offset.x * OFFSET_MULTIPLIER;
+    camera.translation.y += offset.y * OFFSET_MULTIPLIER;
+}
+
 #[derive(Component, Clone)]
 struct ScreenShakeManager {
     active_events: Vec<ScreenShakeTracker>,
@@ -210,18 +225,4 @@ impl From<ScreenShake> for ScreenShakeTracker {
 
 fn on_screen_shake(event: On<ScreenShake>, mut manager: Single<&mut ScreenShakeManager>) {
     manager.add(event.clone());
-}
-
-fn apply_screen_shake(
-    mut manager: Single<&mut ScreenShakeManager>,
-    mut camera: Single<&mut Transform, With<Camera2d>>,
-    time: Res<Time>,
-) {
-    const OFFSET_MULTIPLIER: f32 = 50.0;
-
-    manager.tick(&time);
-    let offset = manager.get_final_offset(&time);
-
-    camera.translation.x += offset.x * OFFSET_MULTIPLIER;
-    camera.translation.y += offset.y * OFFSET_MULTIPLIER;
 }
