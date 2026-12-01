@@ -70,7 +70,7 @@ fn apply_screen_shake(
     mut camera: Single<&mut Transform, With<Camera2d>>,
     time: Res<Time>,
 ) {
-    const OFFSET_MULTIPLIER: f32 = 50.0;
+    const OFFSET_MULTIPLIER: f32 = 20.0;
 
     manager.tick(&time);
     let offset = manager.get_final_offset(&time);
