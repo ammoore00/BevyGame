@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use common::{GameUpdateSystems, MainCamera, marker};
 use render::ScreenShake;
 use runtime::prelude::Player;
+use std::time::Duration;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(Startup, (camera.spawn(), camera_target.spawn()));
@@ -30,6 +31,7 @@ fn camera() -> impl Scene {
             far: 10000000.0,
             ..OrthographicProjection::default_2d()
         })
+        ScreenShakeManager
     }
 }
 
@@ -59,13 +61,114 @@ fn camera_follow_target(
     camera.translation = camera_target.translation;
 }
 
-#[derive(Component)]
-struct ScreenShakeTracker {}
+#[derive(Component, Debug, Clone, Default)]
+struct ScreenShakeManager {
+    active_events: Vec<ScreenShakeTracker>,
+}
+impl ScreenShakeManager {
+    fn tick(&mut self, time: &Time) {
+        self.active_events.iter_mut().for_each(|ev| {
+            ev.tick(time);
+        });
 
-fn on_screen_shake(_event: On<ScreenShake>) {}
+        self.active_events.retain(|ev| !ev.is_finished());
+    }
 
-fn update_screen_shake(mut tracker: Single<&mut ScreenShakeTracker>) {
-
+    fn get_amplitude(&self) -> Option<f32> {
+        self.active_events
+            .iter()
+            .map(|ev| ev.get_amplitude())
+            .reduce(f32::max)
+    }
+    
+    fn add(&mut self, event: ScreenShake) {
+        self.active_events.push(ScreenShakeTracker::new(event));
+    }
 }
 
-fn apply_screen_shake(mut camera: Single<&mut Transform, With<Camera2d>>) {}
+#[derive(Debug, Clone)]
+struct ScreenShakeTracker {
+    /// Strength for the current shake event
+    strength: f32,
+
+    /// The timer for the decay of the shake.
+    decay_timer: Timer,
+
+    /// The timer for the hold of the shake (hold means keep the shake at the initial strength before letting it decay).
+    hold_timer: Option<Timer>,
+}
+impl ScreenShakeTracker {
+    const TIME_CONSTANT: Duration = Duration::from_millis(50);
+
+    fn new(event: ScreenShake) -> Self {
+        let hold_timer = (event.hold_duration > Duration::ZERO)
+            .then_some(Timer::new(event.hold_duration, TimerMode::Once));
+
+        Self {
+            strength: event.strength.max(0.0),
+            decay_timer: Self::decay_timer(),
+            hold_timer,
+        }
+    }
+
+    /// Tick the hold timer if it exists, otherwise tick the decay timer.
+    fn tick(&mut self, time: &Time) {
+        // Tick the hold timer if it exists
+        let hold_finished = self.hold_timer.as_mut().is_some_and(|hold_timer| {
+            hold_timer.tick(time.delta());
+            hold_timer.is_finished()
+        });
+
+        // If there is no hold timer, tick the decay timer
+        if self.hold_timer.is_none() {
+            self.decay_timer.tick(time.delta());
+        }
+        
+        // If the hold timer finished, remove the hold timer
+        // Do this after the decay timer check so that we don't double count the frame
+        if hold_finished {
+            self.hold_timer = None;
+        }
+    }
+
+    fn is_finished(&self) -> bool {
+        self.decay_timer.is_finished()
+    }
+
+    fn get_amplitude(&self) -> f32 {
+        // Decay timer does not tick during the hold timer, so we don't need to check for that separately
+        let t = self.decay_timer.elapsed_secs();
+        let tau = Self::TIME_CONSTANT.as_secs_f32();
+        self.strength * (-t / tau).exp()
+    }
+
+    fn decay_timer() -> Timer {
+        Timer::new(Self::TIME_CONSTANT * 5, TimerMode::Once)
+    }
+}
+impl From<ScreenShake> for ScreenShakeTracker {
+    fn from(event: ScreenShake) -> Self {
+        Self::new(event)
+    }
+}
+
+fn on_screen_shake(
+    event: On<ScreenShake>,
+    mut manager: Single<&mut ScreenShakeManager>,
+) {
+    manager.add(event.clone());
+}
+
+fn apply_screen_shake(
+    mut manager: Single<&mut ScreenShakeManager>,
+    mut camera: Single<&mut Transform, With<Camera2d>>,
+    time: Res<Time>,
+) {
+    manager.tick(&time);
+    let Some(amplitude) = manager.get_amplitude() else {
+        // If there is no screen shake, then do nothing
+        return;
+    };
+
+    // TODO
+}

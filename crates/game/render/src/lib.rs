@@ -18,24 +18,16 @@ mod screen_shake {
     #[derive(Event, Debug, Clone, Copy)]
     pub struct ScreenShake {
         /// Initial strength to apply as a multiplier.
+        /// This should be a positive value, and will be clamped to 0.0 if a negative value is provided.
         pub strength: f32,
         
         /// Duration to hold the shake before it decays.
         pub hold_duration: Duration,
-        
-        /// Decay rate of the shake.
-        /// 
-        /// This represents the time constant Tau of the exponential decay function.
-        /// Shake decays completely after 5 Tau.
-        pub decay_time_constant: Duration,
-        
-        // TODO: Frequency? Maybe too fine-grained for the caller to care about. Perhaps use an enum with pre-set values.
     }
     impl ScreenShake {
         const DEFAULT: Self = Self {
             strength: 1.0,
             hold_duration: Duration::ZERO,
-            decay_time_constant: Duration::from_millis(50),
         };
     }
     impl Default for ScreenShake {
