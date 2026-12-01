@@ -49,7 +49,7 @@ fn on_player_hit(
         }),
     );
 
-    commands.trigger(RequestPause::new::<PlayerDamageHitStop>());
+    commands.trigger(RequestPause::new_simulation::<PlayerDamageHitStop>());
     commands.insert_resource(PlayerDamageHitStopTracker(Timer::new(
         PLAYER_DAMAGE_HIT_STOP_DURATION,
         TimerMode::Once,

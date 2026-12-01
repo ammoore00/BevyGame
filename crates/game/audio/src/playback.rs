@@ -8,6 +8,8 @@ use data::loc::ResourceLocation;
 use getset::Getters;
 
 pub(super) fn plugin(app: &mut App) {
+    // Use `Pause::Paused` to pause only when the full game is paused, and not when only the simulation is paused.
+    // TODO: Maybe add support for per-audio control of pause behavior like the existing override?
     app.add_systems(
         OnEnter(Pause::Paused),
         (
@@ -15,9 +17,8 @@ pub(super) fn plugin(app: &mut App) {
             update_pause_state::<SpatialAudioSink, true>,
         ),
     );
-
     app.add_systems(
-        OnEnter(Pause::Unpaused),
+        OnExit(Pause::Paused),
         (
             update_pause_state::<AudioSink, false>,
             update_pause_state::<SpatialAudioSink, false>,

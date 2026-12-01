@@ -1,7 +1,7 @@
 use crate::GameplaySystems;
 use bevy::prelude::*;
 use std::any::TypeId;
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::fmt::Debug;
 
 pub(super) fn plugin(app: &mut App) {
@@ -16,6 +16,14 @@ pub(super) fn plugin(app: &mut App) {
     };
     app.configure_sets(Update, pause_system_config());
     app.configure_sets(FixedUpdate, pause_system_config());
+    
+    let full_pause_system_config = || {
+        PausableSystems
+            .in_set(GameplaySystems)
+            .run_if(not(in_state(Pause::Paused)))
+    };
+    app.configure_sets(Update, full_pause_system_config());
+    app.configure_sets(FixedUpdate, full_pause_system_config());
 
     app.add_systems(
         Update,
@@ -29,8 +37,12 @@ pub(super) fn plugin(app: &mut App) {
 /// Whether the game is paused.
 #[derive(States, Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub enum Pause {
+    /// No pause.
     #[default]
     Unpaused,
+    /// The simulation is paused, but things like SFX and postprocessing continue.
+    SimulationPaused,
+    /// The game is fully paused.
     Paused,
 }
 
@@ -38,13 +50,17 @@ pub enum Pause {
 #[derive(SystemSet, Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub struct PausableSystems;
 
+/// A system set for systems that should pause when the game is paused, but not when only the simulation is paused.
+#[derive(SystemSet, Copy, Clone, Eq, PartialEq, Hash, Debug)]
+pub struct FullPauseSystems;
+
 #[derive(Resource, Debug, Default)]
 struct PauseRequests {
-    requests: HashSet<TypeId>,
+    requests: HashMap<TypeId, PauseKind>,
 }
 impl PauseRequests {
-    fn insert(&mut self, id: TypeId) {
-        self.requests.insert(id);
+    fn insert(&mut self, id: TypeId, kind: PauseKind) {
+        self.requests.insert(id, kind);
     }
 
     fn remove(&mut self, id: TypeId) {
@@ -55,8 +71,14 @@ impl PauseRequests {
 fn update_pause(requests: Res<PauseRequests>, mut pause: ResMut<NextState<Pause>>) {
     if requests.requests.is_empty() {
         pause.set(Pause::Unpaused);
-    } else {
+    } else if requests
+        .requests
+        .values()
+        .any(|&kind| kind == PauseKind::Full)
+    {
         pause.set(Pause::Paused);
+    } else {
+        pause.set(Pause::SimulationPaused);
     }
 }
 
@@ -64,11 +86,21 @@ pub trait PauseRequester: Send + Sync + 'static {
     fn debug_name() -> &'static str;
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum PauseKind {
+    Simulation,
+    Full,
+}
+
 #[derive(Event, Debug)]
-pub struct RequestPause(TypeId);
+pub struct RequestPause(TypeId, PauseKind);
 impl RequestPause {
     pub fn new<T: PauseRequester>() -> Self {
-        Self(TypeId::of::<T>())
+        Self(TypeId::of::<T>(), PauseKind::Full)
+    }
+
+    pub fn new_simulation<T: PauseRequester>() -> Self {
+        Self(TypeId::of::<T>(), PauseKind::Simulation)
     }
 }
 #[derive(Event, Debug)]
@@ -80,7 +112,7 @@ impl ReleasePause {
 }
 
 fn on_request_pause(event: On<RequestPause>, mut requests: ResMut<PauseRequests>) {
-    requests.insert(event.0);
+    requests.insert(event.0, event.1);
 }
 
 fn on_release_pause(event: On<ReleasePause>, mut requests: ResMut<PauseRequests>) {
