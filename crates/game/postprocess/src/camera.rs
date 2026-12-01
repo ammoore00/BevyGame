@@ -8,7 +8,13 @@ pub(super) fn plugin(app: &mut App) {
 
     app.add_systems(
         FixedUpdate,
-        (update_camera_target, camera_follow_target).in_set(GameUpdateSystems::Respond),
+        (
+            update_camera_target,
+            camera_follow_target,
+            apply_screen_shake,
+        )
+            .chain()
+            .in_set(GameUpdateSystems::Respond),
     );
 
     app.add_observer(on_screen_shake);
@@ -53,4 +59,13 @@ fn camera_follow_target(
     camera.translation = camera_target.translation;
 }
 
+#[derive(Component)]
+struct ScreenShakeTracker {}
+
 fn on_screen_shake(_event: On<ScreenShake>) {}
+
+fn update_screen_shake(mut tracker: Single<&mut ScreenShakeTracker>) {
+
+}
+
+fn apply_screen_shake(mut camera: Single<&mut Transform, With<Camera2d>>) {}
