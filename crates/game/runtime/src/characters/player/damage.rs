@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use common::{PauseRequester, ReleasePause, RequestPause};
 use std::time::Duration;
 use bevy::audio::Volume;
+use render::ScreenShake;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(Update, update_hit_stop);
@@ -48,6 +49,8 @@ fn on_player_hit(
             pause_setting_override: Some(false),
         }),
     );
+
+    commands.trigger(ScreenShake::default());
 
     commands.trigger(RequestPause::new_simulation::<PlayerDamageHitStop>());
     commands.insert_resource(PlayerDamageHitStopTracker(Timer::new(

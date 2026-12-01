@@ -1,5 +1,8 @@
 use bevy::prelude::*;
 use common::{GameUpdateSystems, MainCamera, marker};
+use noiz::{Noise, SampleableFor};
+use noiz::prelude::common_noise::Perlin;
+use noiz::rng::NoiseRng;
 use render::ScreenShake;
 use runtime::prelude::Player;
 use std::time::Duration;
@@ -61,11 +64,19 @@ fn camera_follow_target(
     camera.translation = camera_target.translation;
 }
 
-#[derive(Component, Debug, Clone, Default)]
+#[derive(Component, Clone)]
 struct ScreenShakeManager {
     active_events: Vec<ScreenShakeTracker>,
+
+    x_noise: Noise<Perlin>,
+    y_noise: Noise<Perlin>,
 }
 impl ScreenShakeManager {
+    const X_SEED: u32 = 1000;
+    const Y_SEED: u32 = 2000;
+    const NOISE_FREQUENCY: f32 = 10.0;
+
+    /// Update the screen shake manager.
     fn tick(&mut self, time: &Time) {
         self.active_events.iter_mut().for_each(|ev| {
             ev.tick(time);
@@ -74,15 +85,60 @@ impl ScreenShakeManager {
         self.active_events.retain(|ev| !ev.is_finished());
     }
 
+    /// Get the maximum amplitude of all active screen shake events.
+    ///
+    /// Returns `None` if there are no active events.
     fn get_amplitude(&self) -> Option<f32> {
         self.active_events
             .iter()
             .map(|ev| ev.get_amplitude())
             .reduce(f32::max)
     }
-    
+
+    /// Get the current noise offset vector.
+    /// # Float Precision
+    /// This function uses elapsed float time and will lose precision over time.
+    /// [`elapsed_secs_wrapped`] is not used because it would cause a discontinuity in screen shake.
+    fn get_noise_offset(&self, time: &Time) -> Vec2 {
+        // This bit of weirdness is because the noise function expects inputs with greater than 1 dimension
+        let sample = Vec2::from([time.elapsed_secs(), 0.0]);
+
+        Vec2::new(
+            self.x_noise.sample(sample),
+            self.y_noise.sample(sample),
+        )
+    }
+
+    /// Get the final screen shake offset vector.
+    fn get_final_offset(&self, time: &Time) -> Vec2 {
+        //let driver = Self::get_driver_value(time);
+        let noise_offset = self.get_noise_offset(time);
+        let shake_amplitude = self.get_amplitude().unwrap_or(0.0);
+
+        noise_offset * shake_amplitude
+    }
+
+    /// Add a new screen shake event.
     fn add(&mut self, event: ScreenShake) {
         self.active_events.push(ScreenShakeTracker::new(event));
+    }
+}
+impl Default for ScreenShakeManager {
+    fn default() -> Self {
+        Self {
+            active_events: Default::default(),
+
+            x_noise: Noise {
+                seed: NoiseRng(Self::X_SEED),
+                frequency: Self::NOISE_FREQUENCY,
+                ..default()
+            },
+            y_noise: Noise {
+                seed: NoiseRng(Self::Y_SEED),
+                frequency: Self::NOISE_FREQUENCY,
+                ..default()
+            },
+        }
     }
 }
 
@@ -123,7 +179,7 @@ impl ScreenShakeTracker {
         if self.hold_timer.is_none() {
             self.decay_timer.tick(time.delta());
         }
-        
+
         // If the hold timer finished, remove the hold timer
         // Do this after the decay timer check so that we don't double count the frame
         if hold_finished {
@@ -152,10 +208,7 @@ impl From<ScreenShake> for ScreenShakeTracker {
     }
 }
 
-fn on_screen_shake(
-    event: On<ScreenShake>,
-    mut manager: Single<&mut ScreenShakeManager>,
-) {
+fn on_screen_shake(event: On<ScreenShake>, mut manager: Single<&mut ScreenShakeManager>) {
     manager.add(event.clone());
 }
 
@@ -164,11 +217,11 @@ fn apply_screen_shake(
     mut camera: Single<&mut Transform, With<Camera2d>>,
     time: Res<Time>,
 ) {
-    manager.tick(&time);
-    let Some(amplitude) = manager.get_amplitude() else {
-        // If there is no screen shake, then do nothing
-        return;
-    };
+    const OFFSET_MULTIPLIER: f32 = 50.0;
 
-    // TODO
+    manager.tick(&time);
+    let offset = manager.get_final_offset(&time);
+
+    camera.translation.x += offset.x * OFFSET_MULTIPLIER;
+    camera.translation.y += offset.y * OFFSET_MULTIPLIER;
 }
