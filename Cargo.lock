@@ -4153,6 +4153,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "noiz"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ef848206a93156ac55cb15d74b2936c6244f51d58e1425eab8b42aa251c2703"
+dependencies = [
+ "bevy_curve",
+ "bevy_math",
+ "bevy_reflect",
+ "serde",
+]
+
+[[package]]
 name = "nom"
 version = "8.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4999,6 +5011,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "common",
+ "noiz",
  "render",
  "runtime",
 ]

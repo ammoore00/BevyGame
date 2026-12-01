@@ -9,6 +9,7 @@ render = { workspace = true }
 runtime = { workspace = true }
 
 bevy = { workspace = true }
+noiz = { workspace = true }
 
 [lints]
 workspace = true
